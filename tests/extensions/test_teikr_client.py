@@ -104,11 +104,76 @@ class TestValidateImageForType:
         with pytest.raises(NotImplementedError):
             client.validate_image_for_type(ImageGenerationType.REDO_PROMPT, "some/image.png")
 
+    def test_a_rejected_run_opens_no_connection(self, monkeypatch):
+        client = TeikrClient()
+        started = []
+        monkeypatch.setattr(client, "start", lambda *a, **k: started.append(True))
+        with pytest.raises(NotImplementedError):
+            client._run_internal(ImageGenerationType.REDO_PROMPT, "some/image.png")
+        assert started == []
+
     def test_other_types_are_a_no_op(self):
         client = TeikrClient()
         # Should not raise for any non-REDO_PROMPT type.
         client.validate_image_for_type(ImageGenerationType.REVERT_TO_SIMPLE_GEN, None)
         client.validate_image_for_type(ImageGenerationType.LAST_SETTINGS, None)
+
+
+class TestCloseAndValidateConnection:
+    class FakeConn:
+        def __init__(self, response="valid", send_error=None):
+            self.response = response
+            self.send_error = send_error
+            self.sent = []
+            self.closed = 0
+
+        def send(self, msg):
+            if self.send_error is not None:
+                raise self.send_error
+            self.sent.append(msg)
+
+        def recv(self):
+            return self.response
+
+        def close(self):
+            self.closed += 1
+
+    def test_close_twice_is_a_no_op(self):
+        client = TeikrClient()
+        conn = self.FakeConn()
+        client._conn = conn
+        client.close()
+        client.close()
+        assert conn.sent == [TeikrClient.COMMAND_CLOSE_CONNECTION]
+        assert conn.closed == 1
+        assert client._conn is None
+
+    def test_close_releases_the_socket_when_the_send_fails(self):
+        client = TeikrClient()
+        conn = self.FakeConn(send_error=OSError("broken pipe"))
+        client._conn = conn
+        with pytest.raises(OSError):
+            client.close()
+        assert conn.closed == 1
+        assert client._conn is None
+
+    def test_failed_validation_reports_the_response_and_closes_once(self):
+        client = TeikrClient()
+        conn = self.FakeConn(response="nope")
+        client._conn = conn
+        with pytest.raises(Exception, match="failed validation: nope"):
+            client.validate_connection()
+        assert conn.sent == [TeikrClient.COMMAND_VALIDATE,
+                             TeikrClient.COMMAND_CLOSE_CONNECTION]
+        assert conn.closed == 1
+
+    def test_a_broken_connection_reports_the_original_error(self):
+        client = TeikrClient()
+        conn = self.FakeConn(send_error=OSError("broken pipe"))
+        client._conn = conn
+        with pytest.raises(Exception, match="broken pipe"):
+            client.validate_connection()
+        assert conn.closed == 1
 
 
 class TestWaitForFile:

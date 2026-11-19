@@ -116,23 +116,34 @@ class TeikrClient:
         return self._conn.recv()
 
     def close(self):
+        """Close the connection; a no-op when none is open.
+
+        Error paths close and then reach a handler that closes again, so a
+        second call must not fail. The socket is released even if the
+        close-connection message cannot be sent.
+        """
+        conn, self._conn = self._conn, None
+        if conn is None:
+            return
         try:
-            self._conn.send(TeikrClient.COMMAND_CLOSE_CONNECTION)
-            self._conn.close()
-            self._conn = None
-            logger.info("Closed Teikr Client")
+            conn.send(TeikrClient.COMMAND_CLOSE_CONNECTION)
         except Exception as e:
             logger.error(_("Failed to close Teikr Client: {0}").format(e))
-            raise e
+            raise
+        finally:
+            conn.close()
+        logger.info("Closed Teikr Client")
 
     def validate_connection(self):
         try:
             resp = self.send(TeikrClient.COMMAND_VALIDATE)
             if resp != 'valid':
-                self.close()
                 raise Exception(f'Teikr connection failed validation: {resp}')
         except Exception as e:
-            self.close()
+            try:
+                self.close()
+            except Exception:
+                pass  # close() logged it; the caller needs the validation error
             raise Exception(f'Failed to connect to Teikr: {e}')
 
     @staticmethod
@@ -225,8 +236,9 @@ class TeikrClient:
         """
         if not isinstance(_type, ImageGenerationType):
             raise TypeError(f'{_type} is not a valid ImageGenerationType')
-        self.start()
+        # Before start(), so a rejected request leaves no connection open.
         self.validate_image_for_type(_type, base_image)
+        self.start()
         self.validate_connection()
         try:
             args = {'image': base_image, 'append': append}
