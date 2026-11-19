@@ -44,8 +44,8 @@ class FakeVocabularyPool:
         return self._session_limit
 
 
-class FakeSDClient:
-    """Stand-in for extensions.sd_runner_client.SDRunnerClient."""
+class FakeTeikrClient:
+    """Stand-in for extensions.teikr_client.TeikrClient."""
 
     def __init__(self, reachable=True, image_path_by_prompt=None):
         self._reachable = reachable
@@ -76,7 +76,7 @@ def shutdown_media_services():
         _media_services.pop().shutdown()
 
 
-def make_services(entries, sd_client=None, proficiency_level="intermediate",
+def make_services(entries, teikr_client=None, proficiency_level="intermediate",
                    source_language="en", target_language="de", enable_visual_learning=True):
     pool = FakeVocabularyPool(entries)
     session_config = SessionConfig({
@@ -86,8 +86,8 @@ def make_services(entries, sd_client=None, proficiency_level="intermediate",
         "enable_visual_learning": enable_visual_learning,
     })
     media = None
-    if sd_client is not None:
-        media = MediaGenerationService(sd_client=sd_client)
+    if teikr_client is not None:
+        media = MediaGenerationService(teikr_client=teikr_client)
         _media_services.append(media)
     services = ModuleServices(
         prompter=None,
@@ -95,7 +95,7 @@ def make_services(entries, sd_client=None, proficiency_level="intermediate",
         session_config=session_config,
         session_context=None,
         vocabulary_pool=pool,
-        sd_client=sd_client,
+        teikr_client=teikr_client,
         media=media,
     )
     return services, pool
@@ -115,7 +115,7 @@ class TestVisualVocabularyRegistration:
 
 class TestVisualVocabularyEmptyPool:
     def test_start_with_no_candidates_does_not_expect_a_response(self):
-        services, _pool = make_services([], sd_client=None)
+        services, _pool = make_services([], teikr_client=None)
         module = VisualVocabulary()
 
         result = module.start(services)
@@ -125,8 +125,8 @@ class TestVisualVocabularyEmptyPool:
 
 
 class TestVisualVocabularyWithoutSD:
-    def test_falls_back_to_text_prompt_when_sd_client_is_none(self):
-        services, _pool = make_services([HUND_ENTRY], sd_client=None)
+    def test_falls_back_to_text_prompt_when_teikr_client_is_none(self):
+        services, _pool = make_services([HUND_ENTRY], teikr_client=None)
         module = VisualVocabulary()
 
         result = module.start(services)
@@ -134,47 +134,47 @@ class TestVisualVocabularyWithoutSD:
         assert result.media_path is None
         assert "Wie sagt man" in result.text_response  # VocabularyBuilder-style text fallback
 
-    def test_falls_back_to_text_prompt_when_sd_unreachable(self):
-        sd_client = FakeSDClient(reachable=False)
-        services, _pool = make_services([HUND_ENTRY], sd_client=sd_client)
+    def test_falls_back_to_text_prompt_when_teikr_unreachable(self):
+        teikr_client = FakeTeikrClient(reachable=False)
+        services, _pool = make_services([HUND_ENTRY], teikr_client=teikr_client)
         module = VisualVocabulary()
 
         result = module.start(services)
 
         assert result.media_path is None
-        assert sd_client.generate_calls == []
+        assert teikr_client.generate_calls == []
 
-    def test_disabled_by_config_skips_sd_entirely(self):
-        sd_client = FakeSDClient(reachable=True)
+    def test_disabled_by_config_skips_teikr_entirely(self):
+        teikr_client = FakeTeikrClient(reachable=True)
         services, _pool = make_services(
-            [HUND_ENTRY], sd_client=sd_client, enable_visual_learning=False)
+            [HUND_ENTRY], teikr_client=teikr_client, enable_visual_learning=False)
         module = VisualVocabulary()
 
         module.start(services)
 
-        assert sd_client.reachable_checks == 0
-        assert sd_client.generate_calls == []
+        assert teikr_client.reachable_checks == 0
+        assert teikr_client.generate_calls == []
 
 
 class TestVisualVocabularyWithSD:
     def test_uses_image_prompt_when_generation_succeeds(self):
-        sd_client = FakeSDClient(
+        teikr_client = FakeTeikrClient(
             reachable=True, image_path_by_prompt={HUND_PROMPT: "/tmp/de_hund.png"})
         services, _pool = make_services(
-            [HUND_ENTRY], sd_client=sd_client, proficiency_level="intermediate")
+            [HUND_ENTRY], teikr_client=teikr_client, proficiency_level="intermediate")
         module = VisualVocabulary()
 
         result = module.start(services)
 
         assert result.media_path == "/tmp/de_hund.png"
         assert result.text_response == 'Wie heißt das auf Deutsch? (What is this called in German?)'
-        assert len(sd_client.generate_calls) == 1
+        assert len(teikr_client.generate_calls) == 1
 
     def test_beginner_direction_with_image_asks_for_source_meaning(self):
-        sd_client = FakeSDClient(
+        teikr_client = FakeTeikrClient(
             reachable=True, image_path_by_prompt={HUND_PROMPT: "/tmp/de_hund.png"})
         services, _pool = make_services(
-            [HUND_ENTRY], sd_client=sd_client, proficiency_level="beginner")
+            [HUND_ENTRY], teikr_client=teikr_client, proficiency_level="beginner")
         module = VisualVocabulary()
 
         result = module.start(services)
@@ -189,18 +189,18 @@ class TestVisualVocabularyWithSD:
         cached_file = cache_dir / "de_hund.png"
         cached_file.write_bytes(b"fake-image-bytes")
 
-        sd_client = FakeSDClient(reachable=True)
-        services, _pool = make_services([HUND_ENTRY], sd_client=sd_client)
+        teikr_client = FakeTeikrClient(reachable=True)
+        services, _pool = make_services([HUND_ENTRY], teikr_client=teikr_client)
         module = VisualVocabulary()
 
         result = module.start(services)
 
         assert result.media_path == str(cached_file)
-        assert sd_client.generate_calls == []
+        assert teikr_client.generate_calls == []
 
     def test_falls_back_to_text_when_generation_returns_no_path(self):
-        sd_client = FakeSDClient(reachable=True, image_path_by_prompt={})
-        services, _pool = make_services([HUND_ENTRY], sd_client=sd_client)
+        teikr_client = FakeTeikrClient(reachable=True, image_path_by_prompt={})
+        services, _pool = make_services([HUND_ENTRY], teikr_client=teikr_client)
         module = VisualVocabulary()
 
         result = module.start(services)
@@ -215,7 +215,7 @@ class TestVisualVocabularyWordSelection:
             {"source_text": "quickly", "translated_text": "schnell"},
             {"source_text": "dog", "translated_text": "Hund", "target_article": "der"},
         ]
-        services, _pool = make_services(entries, sd_client=None)
+        services, _pool = make_services(entries, teikr_client=None)
         module = VisualVocabulary()
 
         module.start(services)
@@ -226,9 +226,9 @@ class TestVisualVocabularyWordSelection:
 
 class TestVisualVocabularyResults:
     def test_complete_reports_images_generated_and_accuracy(self):
-        sd_client = FakeSDClient(
+        teikr_client = FakeTeikrClient(
             reachable=True, image_path_by_prompt={HUND_PROMPT: "/tmp/de_hund.png"})
-        services, _pool = make_services([HUND_ENTRY], sd_client=sd_client)
+        services, _pool = make_services([HUND_ENTRY], teikr_client=teikr_client)
         module = VisualVocabulary()
         module.start(services)
         module.handle_response("Hund", services)

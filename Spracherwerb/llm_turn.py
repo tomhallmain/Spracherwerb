@@ -3,7 +3,7 @@
 Every call is wrapped so a failure (Ollama not running, timeout, malformed
 response) degrades to None rather than raising -- callers treat None as
 "LLM unavailable this turn" and fall back to a canned message, matching the
-project's established pattern for optional external services (SD Runner,
+project's established pattern for optional external services (Teikr,
 TTS).
 """
 

@@ -51,7 +51,7 @@ class FakePrompter:
         return f"You are a tutor running a {prompt_name} activity."
 
 
-class FakeSDClient:
+class FakeTeikrClient:
     def __init__(self, reachable=True, image_path=None):
         self._reachable = reachable
         self._image_path = image_path
@@ -78,7 +78,7 @@ def shutdown_media_services():
         _media_services.pop().shutdown()
 
 
-def make_services(llm, sd_client=None, proficiency_level="intermediate", target_language="de",
+def make_services(llm, teikr_client=None, proficiency_level="intermediate", target_language="de",
                    source_language="en"):
     session_config = SessionConfig({
         "source_language": source_language,
@@ -86,8 +86,8 @@ def make_services(llm, sd_client=None, proficiency_level="intermediate", target_
         "proficiency_level": proficiency_level,
     })
     media = None
-    if sd_client is not None:
-        media = MediaGenerationService(sd_client=sd_client)
+    if teikr_client is not None:
+        media = MediaGenerationService(teikr_client=teikr_client)
         _media_services.append(media)
     return ModuleServices(
         prompter=FakePrompter(),
@@ -95,7 +95,7 @@ def make_services(llm, sd_client=None, proficiency_level="intermediate", target_
         session_config=session_config,
         session_context=None,
         llm=llm,
-        sd_client=sd_client,
+        teikr_client=teikr_client,
         media=media,
     )
 
@@ -157,25 +157,25 @@ class TestSituationalDialoguesStart:
         assert result.expects_response is False
         assert llm.calls == []
 
-    def test_no_scene_image_when_sd_unavailable(self):
+    def test_no_scene_image_when_teikr_unavailable(self):
         llm = FakeLLM(responses=["Guten Tag!"])
-        services = make_services(llm, sd_client=None)
+        services = make_services(llm, teikr_client=None)
         module = SituationalDialogues()
 
         result = module.start(services)
 
         assert result.media_path is None
 
-    def test_scene_image_generated_when_sd_available(self):
+    def test_scene_image_generated_when_teikr_available(self):
         llm = FakeLLM(responses=["Guten Tag!"])
-        sd_client = FakeSDClient(reachable=True, image_path="/tmp/scene.png")
-        services = make_services(llm, sd_client=sd_client)
+        teikr_client = FakeTeikrClient(reachable=True, image_path="/tmp/scene.png")
+        services = make_services(llm, teikr_client=teikr_client)
         module = SituationalDialogues()
 
         result = module.start(services)
 
         assert result.media_path == "/tmp/scene.png"
-        assert len(sd_client.generate_calls) == 1
+        assert len(teikr_client.generate_calls) == 1
 
 
 class TestSituationalDialoguesTurns:

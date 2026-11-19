@@ -1,4 +1,4 @@
-"""Shared best-effort SD Runner image generation with on-disk reuse.
+"""Shared best-effort Teikr image generation with on-disk reuse.
 
 Used by VisualVocabulary and SituationalDialogues. Every function returns None
 on any failure (no client, unreachable, generation error) rather than raising --
@@ -30,14 +30,14 @@ def _media_service(services: Any):
     return getattr(services, 'media', None)
 
 
-def is_sd_available(services: Any) -> bool:
-    sd_client = getattr(services, 'sd_client', None)
-    if sd_client is None:
+def is_teikr_available(services: Any) -> bool:
+    teikr_client = getattr(services, 'teikr_client', None)
+    if teikr_client is None:
         return False
     try:
-        return sd_client.is_reachable()
+        return teikr_client.is_reachable()
     except Exception as e:
-        logger.warning(_("SD Runner reachability check failed: {0}").format(e))
+        logger.warning(_("Teikr reachability check failed: {0}").format(e))
         return False
 
 

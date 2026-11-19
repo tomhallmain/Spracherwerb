@@ -1075,8 +1075,8 @@ msgid "IdiomsAndExpressions failed to start: {0}"
 msgstr "No se pudo iniciar IdiomsAndExpressions: {0}"
 
 #: Spracherwerb/image_hint.py:40
-msgid "SD Runner reachability check failed: {0}"
-msgstr "Comprobación de accesibilidad de SD Runner falló: {0}"
+msgid "Teikr reachability check failed: {0}"
+msgstr "Comprobación de accesibilidad de Teikr falló: {0}"
 
 #: Spracherwerb/image_hint.py:74
 msgid "Image generation failed for {0!r}: {1}"
@@ -1437,32 +1437,32 @@ msgstr "Error al obtener el subtítulo de OpenSubtitles {0}: {1}"
 msgid "Error decompressing subtitle content: {0}"
 msgstr "Error al descomprimir el contenido de subtítulos: {0}"
 
-#: extensions/sd_runner_client.py:96
-msgid "SD Runner connection refused (attempt {0}/{1}), retrying in {2}s..."
+#: extensions/teikr_client.py:96
+msgid "Teikr connection refused (attempt {0}/{1}), retrying in {2}s..."
 msgstr ""
-"Conexión de SD Runner rechazada (intento {0}/{1}), reintentando en {2}s..."
+"Conexión de Teikr rechazada (intento {0}/{1}), reintentando en {2}s..."
 
-#: extensions/sd_runner_client.py:100
-msgid "Failed to connect to SD Runner: {0}"
-msgstr "Error al conectar con SD Runner: {0}"
+#: extensions/teikr_client.py:100
+msgid "Failed to connect to Teikr: {0}"
+msgstr "Error al conectar con Teikr: {0}"
 
-#: extensions/sd_runner_client.py:102
-msgid "Failed to connect to SD Runner after {0} attempts: {1}"
-msgstr "Falló la conexión al SD Runner después de {0} intentos: {1}"
+#: extensions/teikr_client.py:102
+msgid "Failed to connect to Teikr after {0} attempts: {1}"
+msgstr "Falló la conexión con Teikr después de {0} intentos: {1}"
 
-#: extensions/sd_runner_client.py:125
-msgid "Failed to close SD Runner Client: {0}"
-msgstr "Error al cerrar el cliente SD Runner: {0}"
+#: extensions/teikr_client.py:125
+msgid "Failed to close Teikr Client: {0}"
+msgstr "Error al cerrar el cliente Teikr: {0}"
 
-#: extensions/sd_runner_client.py:206
+#: extensions/teikr_client.py:206
 msgid "Error in worker thread: {0}"
 msgstr "Error en el hilo de trabajo: {0}"
 
-#: extensions/sd_runner_client.py:329
-msgid "SD Runner generate_image request failed: {0}"
-msgstr "SD Runner generate_image petición falló: {0}"
+#: extensions/teikr_client.py:329
+msgid "Teikr generate_image request failed: {0}"
+msgstr "Teikr generate_image petición falló: {0}"
 
-#: extensions/sd_runner_client.py:350
+#: extensions/teikr_client.py:350
 msgid "Timed out after {0}s waiting for {1} in {2}"
 msgstr "Tiempo de espera agotado tras {0}s esperando {1} en {2}"
 

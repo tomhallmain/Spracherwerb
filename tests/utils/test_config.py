@@ -56,8 +56,8 @@ def config_from(tmp_path):
 
 class TestNullMeansNotSet:
     def test_a_null_string_does_not_become_the_word_none(self, config_from):
-        config = config_from(sd_runner_client_id=None)
-        assert config.sd_runner_client_id is None
+        config = config_from(teikr_client_id=None)
+        assert config.teikr_client_id is None
 
     def test_source_language_null_reaches_the_system_default(self, config_from):
         """The fallback in __init__ is `if self.source_language is None`, which
@@ -99,8 +99,8 @@ class TestFixtureIsolation:
 
 class TestValuesStillLoad:
     def test_a_real_string_is_applied(self, config_from):
-        config = config_from(sd_runner_client_id="my-laptop")
-        assert config.sd_runner_client_id == "my-laptop"
+        config = config_from(teikr_client_id="my-laptop")
+        assert config.teikr_client_id == "my-laptop"
 
     def test_a_real_int_is_applied(self, config_from):
         config = config_from(server_port=6123)
@@ -112,5 +112,5 @@ class TestValuesStillLoad:
         assert config.server_port == 6123
 
     def test_a_missing_key_keeps_its_default(self, config_from):
-        config = config_from(sd_runner_client_id=_REMOVE)
-        assert config.sd_runner_client_id is None
+        config = config_from(teikr_client_id=_REMOVE)
+        assert config.teikr_client_id is None

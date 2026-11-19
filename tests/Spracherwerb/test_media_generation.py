@@ -30,8 +30,8 @@ def wait_for(predicate, timeout=5.0):
     return False
 
 
-class FakeSDClient:
-    """Stands in for SDRunnerClient, blocking until released."""
+class FakeTeikrClient:
+    """Stands in for TeikrClient, blocking until released."""
 
     def __init__(self):
         self.calls = []
@@ -84,8 +84,8 @@ class Recorder:
 
 @pytest.fixture
 def service(tmp_path):
-    client = FakeSDClient()
-    svc = MediaGenerationService(sd_client=client, cache_dir=tmp_path)
+    client = FakeTeikrClient()
+    svc = MediaGenerationService(teikr_client=client, cache_dir=tmp_path)
     recorder = Recorder()
     svc.add_listener(recorder)
     yield svc, client, recorder
@@ -126,11 +126,11 @@ class TestRequestDoesNotBlock:
         client.gate.set()
 
     def test_without_a_client_there_is_nothing_to_request(self, tmp_path):
-        svc = MediaGenerationService(sd_client=None, cache_dir=tmp_path)
+        svc = MediaGenerationService(teikr_client=None, cache_dir=tmp_path)
         assert svc.request("katze", "a cat") is None
 
     def test_a_missing_cache_dir_is_a_caller_error(self):
-        svc = MediaGenerationService(sd_client=FakeSDClient())
+        svc = MediaGenerationService(teikr_client=FakeTeikrClient())
         with pytest.raises(ValueError):
             svc.request("katze", "a cat")
 
@@ -166,14 +166,14 @@ class TestDelivery:
         svc, client, recorder = service
 
         def boom(**kwargs):
-            raise RuntimeError("sd-runner is down")
+            raise RuntimeError("Teikr is down")
 
         client.generate_image = boom
         svc.request("katze", "a cat")
 
         assert wait_for(lambda: MediaState.FAILED in recorder.states("katze"))
         failure = [e for e in recorder.events() if e.state is MediaState.FAILED][0]
-        assert "sd-runner is down" in failure.error
+        assert "Teikr is down" in failure.error
 
     def test_a_failing_listener_does_not_stop_the_queue(self, service):
         """One bad consumer must not take generation down with it."""
@@ -284,7 +284,7 @@ class TestCancellation:
         assert MediaState.CANCELLED in recorder.states("drop")
 
     def test_a_running_job_reports_cancelled_rather_than_ready(self, service):
-        """sd-runner has no cancel, so it finishes -- but nobody is waiting for
+        """Teikr has no cancel, so it finishes -- but nobody is waiting for
         it any more, and a listener must not be told it is ready."""
         svc, client, recorder = service
         client.gate.clear()
@@ -312,8 +312,8 @@ class TestCancellation:
 
 class TestShutdown:
     def test_shutdown_stops_the_worker(self, tmp_path):
-        client = FakeSDClient()
-        svc = MediaGenerationService(sd_client=client, cache_dir=tmp_path)
+        client = FakeTeikrClient()
+        svc = MediaGenerationService(teikr_client=client, cache_dir=tmp_path)
         svc.request("katze", "a cat")
         assert wait_for(lambda: "katze" in client.call_order())
 
@@ -322,7 +322,7 @@ class TestShutdown:
         assert svc.pending_count() == 0
 
     def test_shutdown_is_safe_without_any_work(self, tmp_path):
-        MediaGenerationService(sd_client=FakeSDClient(), cache_dir=tmp_path).shutdown()
+        MediaGenerationService(teikr_client=FakeTeikrClient(), cache_dir=tmp_path).shutdown()
 
 
 class TestEventShape:

@@ -5,7 +5,7 @@ import logging
 from extensions.gutenberg import Gutenberg
 from extensions.languagetool import LanguageTool
 from extensions.llm import LLM
-from extensions.sd_runner_client import SDRunnerClient
+from extensions.teikr_client import TeikrClient
 from extensions.wordreference import WordReference
 from utils.config import config
 from utils.vocabulary_pool import VocabularyPool
@@ -42,11 +42,11 @@ class LearningEngine:
         self.vocabulary_pool = vocabulary_pool or VocabularyPool()
         self.voice = Voice()
         self.prompter = Prompter()
-        self.sd_client = SDRunnerClient()
+        self.teikr_client = TeikrClient()
         # Owns the generation worker for this session. Modules hand it requests
-        # rather than calling sd_client directly, so a slow picture holds up at
+        # rather than calling teikr_client directly, so a slow picture holds up at
         # most the item being asked about.
-        self.media = MediaGenerationService(sd_client=self.sd_client)
+        self.media = MediaGenerationService(teikr_client=self.teikr_client)
         self.llm = LLM.from_config()
         self.word_reference = WordReference()
         self.language_tool = LanguageTool(api_key=config.api_keys.get("languagetool"))
@@ -67,7 +67,7 @@ class LearningEngine:
             session_config=self.config,
             session_context=self.state,
             vocabulary_pool=self.vocabulary_pool,
-            sd_client=self.sd_client,
+            teikr_client=self.teikr_client,
             media=self.media,
             llm=self.llm,
             word_reference=self.word_reference,

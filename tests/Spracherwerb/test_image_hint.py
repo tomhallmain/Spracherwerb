@@ -1,4 +1,4 @@
-"""Tests for the shared SD Runner image-generation/reuse helper.
+"""Tests for the shared Teikr image-generation/reuse helper.
 
 Generation runs on MediaGenerationService's worker, so these use a real
 service with a stub client rather than mocking the helper's internals -- the
@@ -11,7 +11,7 @@ from Spracherwerb import image_hint
 from Spracherwerb.media_generation import MediaGenerationService
 
 
-class FakeSDClient:
+class FakeTeikrClient:
     def __init__(self, reachable=True, image_path=None, raise_on_generate=False):
         self._reachable = reachable
         self._image_path = image_path
@@ -29,8 +29,8 @@ class FakeSDClient:
 
 
 class FakeServices:
-    def __init__(self, sd_client, media=None):
-        self.sd_client = sd_client
+    def __init__(self, teikr_client, media=None):
+        self.teikr_client = teikr_client
         self.media = media
 
 
@@ -38,7 +38,7 @@ class FakeServices:
 def services_with_media(tmp_path):
     """Services carrying a real generation service over a stub client."""
     def build(client):
-        service = MediaGenerationService(sd_client=client, cache_dir=tmp_path)
+        service = MediaGenerationService(teikr_client=client, cache_dir=tmp_path)
         built.append(service)
         return FakeServices(client, media=service)
     built = []
@@ -49,20 +49,20 @@ def services_with_media(tmp_path):
 
 class TestIsSdAvailable:
     def test_true_when_reachable(self):
-        assert image_hint.is_sd_available(FakeServices(FakeSDClient(reachable=True))) is True
+        assert image_hint.is_teikr_available(FakeServices(FakeTeikrClient(reachable=True))) is True
 
     def test_false_when_unreachable(self):
-        assert image_hint.is_sd_available(FakeServices(FakeSDClient(reachable=False))) is False
+        assert image_hint.is_teikr_available(FakeServices(FakeTeikrClient(reachable=False))) is False
 
     def test_false_when_no_client(self):
-        assert image_hint.is_sd_available(FakeServices(sd_client=None)) is False
+        assert image_hint.is_teikr_available(FakeServices(teikr_client=None)) is False
 
     def test_false_when_reachability_check_raises(self):
         class RaisingClient:
             def is_reachable(self):
                 raise Exception("boom")
 
-        assert image_hint.is_sd_available(FakeServices(RaisingClient())) is False
+        assert image_hint.is_teikr_available(FakeServices(RaisingClient())) is False
 
 
 class TestFindCachedImage:
@@ -82,7 +82,7 @@ class TestGenerateNow:
     def test_it_waits_for_the_current_item(self, services_with_media, tmp_path):
         """The one request that blocks: _build_prompt asks a different question
         with a picture than without, so the wording needs the answer."""
-        client = FakeSDClient(image_path=str(tmp_path / "word.png"))
+        client = FakeTeikrClient(image_path=str(tmp_path / "word.png"))
         services = services_with_media(client)
 
         result = image_hint.generate_now(services, tmp_path, "word", "a prompt")
@@ -92,7 +92,7 @@ class TestGenerateNow:
 
     def test_a_cached_file_is_returned_without_generating(self, services_with_media, tmp_path):
         (tmp_path / "word.png").write_bytes(b"already here")
-        client = FakeSDClient()
+        client = FakeTeikrClient()
         services = services_with_media(client)
 
         result = image_hint.generate_now(services, tmp_path, "word", "a prompt")
@@ -103,7 +103,7 @@ class TestGenerateNow:
     def test_a_failed_generation_is_a_missing_picture_not_an_error(
         self, services_with_media, tmp_path
     ):
-        client = FakeSDClient(raise_on_generate=True)
+        client = FakeTeikrClient(raise_on_generate=True)
         services = services_with_media(client)
 
         assert image_hint.generate_now(
@@ -114,7 +114,7 @@ class TestGenerateNow:
         still lands in the cache for next time."""
         import threading
 
-        client = FakeSDClient(image_path=str(tmp_path / "word.png"))
+        client = FakeTeikrClient(image_path=str(tmp_path / "word.png"))
         release = threading.Event()
         original = client.generate_image
 
@@ -136,7 +136,7 @@ class TestGenerateAhead:
     def test_it_queues_everything_and_returns(self, services_with_media, tmp_path):
         import time
 
-        client = FakeSDClient(image_path=str(tmp_path / "one.png"))
+        client = FakeTeikrClient(image_path=str(tmp_path / "one.png"))
         services = services_with_media(client)
 
         image_hint.generate_ahead(
@@ -150,7 +150,7 @@ class TestGenerateAhead:
     def test_cached_items_are_not_queued(self, services_with_media, tmp_path):
         (tmp_path / "one.png").write_bytes(b"already here")
         (tmp_path / "two.png").write_bytes(b"already here")
-        client = FakeSDClient()
+        client = FakeTeikrClient()
         services = services_with_media(client)
 
         image_hint.generate_ahead(services, tmp_path, [("one", "1"), ("two", "2")])
@@ -168,7 +168,7 @@ class TestCancelPending:
         import threading
         import time
 
-        client = FakeSDClient(image_path=str(tmp_path / "one.png"))
+        client = FakeTeikrClient(image_path=str(tmp_path / "one.png"))
         release = threading.Event()
         original = client.generate_image
 
@@ -193,7 +193,7 @@ class TestCancelPending:
     def test_another_group_is_untouched(self, services_with_media, tmp_path):
         import time
 
-        client = FakeSDClient(image_path=str(tmp_path / "keep.png"))
+        client = FakeTeikrClient(image_path=str(tmp_path / "keep.png"))
         services = services_with_media(client)
         image_hint.generate_ahead(services, tmp_path, [("keep", "k")], group="other")
 

@@ -1,7 +1,7 @@
 """Image-mediated vocabulary recall: see a generated picture, recall the word.
 
 Extends VocabularyBuilder's drilling loop with a generated image as the
-stimulus instead of text. Generation is optional and best-effort: SD Runner
+stimulus instead of text. Generation is optional and best-effort: Teikr
 reachability is checked once at session start, and any failure (unreachable,
 timed out, generation error) falls back to VocabularyBuilder-style text
 prompts for that turn rather than blocking or erroring out.
@@ -74,7 +74,7 @@ class VisualVocabulary(BaseLearningModule):
         self._reviewed_words: List[str] = []
         self._correct_count: int = 0
         self._images_generated: int = 0
-        self._sd_available: bool = False
+        self._teikr_available: bool = False
 
     def start(self, services: ModuleServices) -> ActivityStartResult:
         source_language, target_language = services.language_pair()
@@ -88,9 +88,9 @@ class VisualVocabulary(BaseLearningModule):
             word.casefold()
             for word in LearningMemory.vocabulary_learned.get(target_language, [])
         }
-        self._sd_available = (
+        self._teikr_available = (
             bool(getattr(services.session_config, 'enable_visual_learning', True))
-            and image_hint.is_sd_available(services)
+            and image_hint.is_teikr_available(services)
         )
 
         if not candidates:
@@ -270,7 +270,7 @@ class VisualVocabulary(BaseLearningModule):
         _pregenerate_queue, so the wait is once per new word rather than once
         per turn.
         """
-        if not self._sd_available:
+        if not self._teikr_available:
             return None
 
         slug = self._slug_for(target_language, entry)
@@ -298,7 +298,7 @@ class VisualVocabulary(BaseLearningModule):
         Front-loading the plan: by the time the learner reaches them, the
         pictures are already on disk and the turn costs a file read.
         """
-        if not self._sd_available:
+        if not self._teikr_available:
             return
         items = []
         for entry in self._queue:

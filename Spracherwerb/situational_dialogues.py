@@ -6,7 +6,7 @@ ending), plus: a scenario picked from a small hardcoded catalog in this file
 tied to the LLM signalling the goal was met (a marker in its own reply,
 stripped before display -- the same technique GrammarPractice/
 ListeningComprehension use for CORRECT/INCORRECT), and an optional scene
-image via SD Runner (see image_hint.py, shared with VisualVocabulary).
+image via Teikr (see image_hint.py, shared with VisualVocabulary).
 """
 
 from __future__ import annotations
@@ -205,7 +205,7 @@ class SituationalDialogues(BaseLearningModule):
         return any(word in normalized for word in _FAREWELL_WORDS)
 
     def _maybe_generate_scene_image(self, services: ModuleServices) -> Optional[str]:
-        if not image_hint.is_sd_available(services):
+        if not image_hint.is_teikr_available(services):
             return None
         slug = self._scenario["id"]
         cached = image_hint.find_cached_image(image_cache_dir(), slug)

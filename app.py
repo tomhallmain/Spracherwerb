@@ -67,7 +67,7 @@ class MainWindow(SmartMainWindow):
         self.config_panel.languages_changed.connect(self.session_controller.reset)
         self.interaction_panel.media_ready.connect(self.media_frame.show_media)
         # Progress for a picture the current turn is waiting on, so the frame
-        # says something while sd-runner works rather than sitting blank.
+        # says something while Teikr works rather than sitting blank.
         self.session_controller.set_media_listener(
             self.interaction_panel.handle_media_event)
         self.interaction_panel.media_pending.connect(self.media_frame.show_pending)

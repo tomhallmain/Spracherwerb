@@ -147,7 +147,7 @@ class InteractionPanel(QWidget):
     # Turn execution
     #
     # A turn can take minutes: a module that needs an image calls
-    # SDRunnerClient.generate_image(), which polls for the generated file up
+    # TeikrClient.generate_image(), which polls for the generated file up
     # to its timeout. Run on the GUI thread that stops every repaint and
     # keystroke for the duration, so turns run on a worker and come back
     # through _turn_succeeded / _turn_failed.

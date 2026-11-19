@@ -106,10 +106,10 @@ class Config:
         self.server_port = 6000
         self.server_password = "<PASSWORD>"
         self.server_host = "localhost"
-        # Name reported to SD Runner as the origin of a run. Leave unset for a
+        # Name reported to Teikr as the origin of a run. Leave unset for a
         # default derived from this install's location; set it to tell two
         # copies on one machine apart by something readable.
-        self.sd_runner_client_id = None
+        self.teikr_client_id = None
         
         # Debug settings
         self.debug = False
@@ -163,7 +163,7 @@ class Config:
             "piper_quality",
             "server_host",
             "server_password",
-            "sd_runner_client_id",
+            "teikr_client_id",
         )
         
         # Set API keys from config

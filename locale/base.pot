@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: APPLICATION 1.0\n"
 "Report-Msgid-Bugs-To: Translator Name <translator@example.com>\n"
-"POT-Creation-Date: 2026-11-09 17:57-0500\n"
-"PO-Revision-Date: 2026-11-09 17:57-0500\n"
+"POT-Creation-Date: 2026-11-19 15:25-0500\n"
+"PO-Revision-Date: 2026-11-19 15:25-0500\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -174,7 +174,7 @@ msgid "Nice try! Idioms take practice to feel natural -- keep at it."
 msgstr ""
 
 #: Spracherwerb/image_hint.py:40
-msgid "SD Runner reachability check failed: {0}"
+msgid "Teikr reachability check failed: {0}"
 msgstr ""
 
 #: Spracherwerb/image_hint.py:74
@@ -648,34 +648,6 @@ msgstr ""
 msgid "Error decompressing subtitle content: {0}"
 msgstr ""
 
-#: extensions/sd_runner_client.py:96
-msgid "SD Runner connection refused (attempt {0}/{1}), retrying in {2}s..."
-msgstr ""
-
-#: extensions/sd_runner_client.py:100
-msgid "Failed to connect to SD Runner: {0}"
-msgstr ""
-
-#: extensions/sd_runner_client.py:102
-msgid "Failed to connect to SD Runner after {0} attempts: {1}"
-msgstr ""
-
-#: extensions/sd_runner_client.py:125
-msgid "Failed to close SD Runner Client: {0}"
-msgstr ""
-
-#: extensions/sd_runner_client.py:206
-msgid "Error in worker thread: {0}"
-msgstr ""
-
-#: extensions/sd_runner_client.py:329
-msgid "SD Runner generate_image request failed: {0}"
-msgstr ""
-
-#: extensions/sd_runner_client.py:350
-msgid "Timed out after {0}s waiting for {1} in {2}"
-msgstr ""
-
 #: extensions/soup_utils.py:77
 msgid "Failed to find elements of class {0} - {1}"
 msgstr ""
@@ -706,6 +678,34 @@ msgstr ""
 
 #: extensions/tatoeba.py:288
 msgid "Error getting random Tatoeba sentence: {0}"
+msgstr ""
+
+#: extensions/teikr_client.py:96
+msgid "Teikr connection refused (attempt {0}/{1}), retrying in {2}s..."
+msgstr ""
+
+#: extensions/teikr_client.py:100
+msgid "Failed to connect to Teikr: {0}"
+msgstr ""
+
+#: extensions/teikr_client.py:102
+msgid "Failed to connect to Teikr after {0} attempts: {1}"
+msgstr ""
+
+#: extensions/teikr_client.py:125
+msgid "Failed to close Teikr Client: {0}"
+msgstr ""
+
+#: extensions/teikr_client.py:206
+msgid "Error in worker thread: {0}"
+msgstr ""
+
+#: extensions/teikr_client.py:329
+msgid "Teikr generate_image request failed: {0}"
+msgstr ""
+
+#: extensions/teikr_client.py:350
+msgid "Timed out after {0}s waiting for {1} in {2}"
 msgstr ""
 
 #: extensions/unilang.py:209

@@ -1084,8 +1084,8 @@ msgid "IdiomsAndExpressions failed to start: {0}"
 msgstr "Échec du démarrage de IdiomsAndExpressions : {0}"
 
 #: Spracherwerb/image_hint.py:40
-msgid "SD Runner reachability check failed: {0}"
-msgstr "Échec de la vérification de la disponibilité du SD Runner : {0}"
+msgid "Teikr reachability check failed: {0}"
+msgstr "Échec de la vérification de la disponibilité de Teikr : {0}"
 
 #: Spracherwerb/image_hint.py:74
 msgid "Image generation failed for {0!r}: {1}"
@@ -1451,33 +1451,33 @@ msgstr "Erreur lors de la récupération du sous‑titre OpenSubtitles {0} : {
 msgid "Error decompressing subtitle content: {0}"
 msgstr "Erreur lors de la décompression du contenu des sous‑titres : {0}"
 
-#: extensions/sd_runner_client.py:96
-msgid "SD Runner connection refused (attempt {0}/{1}), retrying in {2}s..."
+#: extensions/teikr_client.py:96
+msgid "Teikr connection refused (attempt {0}/{1}), retrying in {2}s..."
 msgstr ""
-"Connexion SD Runner refusée (tentative {0}/{1}), nouvelle tentative dans "
+"Connexion Teikr refusée (tentative {0}/{1}), nouvelle tentative dans "
 "{2}s..."
 
-#: extensions/sd_runner_client.py:100
-msgid "Failed to connect to SD Runner: {0}"
-msgstr "Échec de la connexion au SD Runner : {0}"
+#: extensions/teikr_client.py:100
+msgid "Failed to connect to Teikr: {0}"
+msgstr "Échec de la connexion à Teikr : {0}"
 
-#: extensions/sd_runner_client.py:102
-msgid "Failed to connect to SD Runner after {0} attempts: {1}"
-msgstr "Échec de la connexion au SD Runner après {0} tentatives : {1}"
+#: extensions/teikr_client.py:102
+msgid "Failed to connect to Teikr after {0} attempts: {1}"
+msgstr "Échec de la connexion à Teikr après {0} tentatives : {1}"
 
-#: extensions/sd_runner_client.py:125
-msgid "Failed to close SD Runner Client: {0}"
-msgstr "Impossible de fermer le client SD Runner : {0}"
+#: extensions/teikr_client.py:125
+msgid "Failed to close Teikr Client: {0}"
+msgstr "Impossible de fermer le client Teikr : {0}"
 
-#: extensions/sd_runner_client.py:206
+#: extensions/teikr_client.py:206
 msgid "Error in worker thread: {0}"
 msgstr "Erreur dans le thread de travail: {0}"
 
-#: extensions/sd_runner_client.py:329
-msgid "SD Runner generate_image request failed: {0}"
-msgstr "Échec de la requête generate_image de SD Runner : {0}"
+#: extensions/teikr_client.py:329
+msgid "Teikr generate_image request failed: {0}"
+msgstr "Échec de la requête generate_image de Teikr : {0}"
 
-#: extensions/sd_runner_client.py:350
+#: extensions/teikr_client.py:350
 msgid "Timed out after {0}s waiting for {1} in {2}"
 msgstr "Délai d'attente dépassé après {0}s en attendant {1} dans {2}"
 

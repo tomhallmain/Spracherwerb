@@ -1,6 +1,6 @@
 """Turns must not run on the GUI thread.
 
-A module that needs an image calls SDRunnerClient.generate_image(), which
+A module that needs an image calls TeikrClient.generate_image(), which
 polls for the generated file up to a 120-second timeout. Run inline, that
 freezes the window for the duration, so these pin the hand-off: the call
 returns while the controller is still working, and the result arrives later

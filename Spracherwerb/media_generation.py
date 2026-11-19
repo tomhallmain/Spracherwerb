@@ -1,6 +1,6 @@
 """Background media generation, decoupled from the turn that asks for it.
 
-Generation is slow -- SDRunnerClient.generate_image() polls for the output file
+Generation is slow -- TeikrClient.generate_image() polls for the output file
 up to its timeout -- and a tutor should not stop talking while a picture is
 drawn. Modules hand a request to this service and carry on; the picture arrives
 later as an event.
@@ -104,8 +104,8 @@ class MediaGenerationService:
     on slower.
     """
 
-    def __init__(self, sd_client: Any = None, cache_dir: Optional[Path] = None):
-        self._sd_client = sd_client
+    def __init__(self, teikr_client: Any = None, cache_dir: Optional[Path] = None):
+        self._teikr_client = teikr_client
         self._default_cache_dir = Path(cache_dir) if cache_dir else None
         self._pending: dict = {}          # slug -> _Job
         self._running_job: Optional[_Job] = None
@@ -201,7 +201,7 @@ class MediaGenerationService:
 
         Returns None when there is nothing to generate with.
         """
-        if self._sd_client is None:
+        if self._teikr_client is None:
             return None
         directory = Path(cache_dir) if cache_dir else self._default_cache_dir
         if directory is None:
@@ -251,7 +251,7 @@ class MediaGenerationService:
     def cancel_group(self, group: str) -> None:
         """Drop queued work for *group*.
 
-        A job already running is left to finish -- sd-runner has no cancel --
+        A job already running is left to finish -- Teikr has no cancel --
         but it is marked, so it reports CANCELLED rather than READY and no
         listener acts on a result nobody is waiting for. The file still lands
         in the cache, where a later request for the same slug will find it.
@@ -345,7 +345,7 @@ class MediaGenerationService:
             job.job_id, job.slug, MediaState.RUNNING, group=job.group,
             priority=job.priority))
         job.cache_dir.mkdir(parents=True, exist_ok=True)
-        path = self._sd_client.generate_image(
+        path = self._teikr_client.generate_image(
             positive_prompt=job.prompt,
             target_dir=str(job.cache_dir),
             filename=job.slug,

@@ -1,7 +1,7 @@
-"""Tests for the pure/local-only parts of SDRunnerClient.
+"""Tests for the pure/local-only parts of TeikrClient.
 
 These exercise construction, file polling, and graceful failure without a
-live sd-runner server -- there's no public endpoint to test against (unlike
+live Teikr server -- there's no public endpoint to test against (unlike
 Gutenberg/LibriVox/Wiktionary), so anything that requires a real socket
 connection is out of scope here and left to manual verification against a
 running server.
@@ -9,52 +9,52 @@ running server.
 
 import pytest
 
-import extensions.sd_runner_client as sd_runner_client
-from extensions.sd_runner_client import SDRunnerClient
+import extensions.teikr_client as teikr_client
+from extensions.teikr_client import TeikrClient
 from utils.config import config
 from utils.globals import ImageGenerationType
 
 
 class TestConstruction:
     def test_resolves_host_and_port_from_config_by_default(self):
-        client = SDRunnerClient()
+        client = TeikrClient()
         assert client._host == config.server_host
         assert client._port == config.server_port
 
     def test_explicit_host_and_port_override_config(self):
-        client = SDRunnerClient(host="example.internal", port=1234)
+        client = TeikrClient(host="example.internal", port=1234)
         assert client._host == "example.internal"
         assert client._port == 1234
 
 
 class TestClientId:
-    """SD Runner's only fallback for a run's origin is the peer host, which
+    """Teikr's only fallback for a run's origin is the peer host, which
     says nothing when both ends are on loopback."""
 
     def test_default_id_is_derived_and_named_for_this_app(self):
-        client = SDRunnerClient()
-        assert client._client_id.startswith(sd_runner_client.CLIENT_NAME)
+        client = TeikrClient()
+        assert client._client_id.startswith(teikr_client.CLIENT_NAME)
 
     def test_default_id_is_stable_across_instances(self):
-        assert SDRunnerClient()._client_id == SDRunnerClient()._client_id
+        assert TeikrClient()._client_id == TeikrClient()._client_id
 
     def test_configured_id_wins(self, monkeypatch):
-        monkeypatch.setattr(config, "sd_runner_client_id", "my-laptop", raising=False)
-        assert SDRunnerClient()._client_id == "my-laptop"
+        monkeypatch.setattr(config, "teikr_client_id", "my-laptop", raising=False)
+        assert TeikrClient()._client_id == "my-laptop"
 
     def test_explicit_id_wins_over_config(self, monkeypatch):
-        monkeypatch.setattr(config, "sd_runner_client_id", "from-config", raising=False)
-        assert SDRunnerClient(client_id="explicit")._client_id == "explicit"
+        monkeypatch.setattr(config, "teikr_client_id", "from-config", raising=False)
+        assert TeikrClient(client_id="explicit")._client_id == "explicit"
 
     def test_configured_id_is_trimmed_to_the_server_limit(self, monkeypatch):
         monkeypatch.setattr(
-            config, "sd_runner_client_id", "x" * 200, raising=False)
-        client_id = SDRunnerClient()._client_id
-        assert len(client_id) == sd_runner_client.MAX_CLIENT_ID_LEN
+            config, "teikr_client_id", "x" * 200, raising=False)
+        client_id = TeikrClient()._client_id
+        assert len(client_id) == teikr_client.MAX_CLIENT_ID_LEN
 
     def test_a_null_configured_id_falls_back_to_the_derived_one(self, monkeypatch):
-        monkeypatch.setattr(config, "sd_runner_client_id", None, raising=False)
-        assert SDRunnerClient()._client_id.startswith(sd_runner_client.CLIENT_NAME)
+        monkeypatch.setattr(config, "teikr_client_id", None, raising=False)
+        assert TeikrClient()._client_id.startswith(teikr_client.CLIENT_NAME)
 
 
 class TestSendAttachesTheClientId:
@@ -72,7 +72,7 @@ class TestSendAttachesTheClientId:
             return "valid"
 
     def _client(self):
-        client = SDRunnerClient(client_id="test-client")
+        client = TeikrClient(client_id="test-client")
         client._conn = self.FakeConn()
         return client
 
@@ -94,18 +94,18 @@ class TestSendAttachesTheClientId:
 
     def test_non_dict_messages_pass_through_unchanged(self):
         client = self._client()
-        client.send(SDRunnerClient.COMMAND_VALIDATE)
-        assert client._conn.sent == [SDRunnerClient.COMMAND_VALIDATE]
+        client.send(TeikrClient.COMMAND_VALIDATE)
+        assert client._conn.sent == [TeikrClient.COMMAND_VALIDATE]
 
 
 class TestValidateImageForType:
     def test_redo_prompt_raises_not_implemented(self):
-        client = SDRunnerClient()
+        client = TeikrClient()
         with pytest.raises(NotImplementedError):
             client.validate_image_for_type(ImageGenerationType.REDO_PROMPT, "some/image.png")
 
     def test_other_types_are_a_no_op(self):
-        client = SDRunnerClient()
+        client = TeikrClient()
         # Should not raise for any non-REDO_PROMPT type.
         client.validate_image_for_type(ImageGenerationType.REVERT_TO_SIMPLE_GEN, None)
         client.validate_image_for_type(ImageGenerationType.LAST_SETTINGS, None)
@@ -113,7 +113,7 @@ class TestValidateImageForType:
 
 class TestWaitForFile:
     def test_returns_the_path_when_the_file_already_exists(self, tmp_path):
-        client = SDRunnerClient()
+        client = TeikrClient()
         target = tmp_path / "myword.png"
         target.write_bytes(b"fake-image-bytes")
 
@@ -122,7 +122,7 @@ class TestWaitForFile:
         assert result == str(target)
 
     def test_matches_any_recognized_image_extension(self, tmp_path):
-        client = SDRunnerClient()
+        client = TeikrClient()
         target = tmp_path / "myword.jpeg"
         target.write_bytes(b"fake-image-bytes")
 
@@ -131,14 +131,14 @@ class TestWaitForFile:
         assert result == str(target)
 
     def test_returns_none_when_the_file_never_appears(self, tmp_path):
-        client = SDRunnerClient()
+        client = TeikrClient()
 
         result = client._wait_for_file(str(tmp_path), "never_appears", timeout=0.3, poll_interval=0.1)
 
         assert result is None
 
     def test_does_not_match_a_different_filename(self, tmp_path):
-        client = SDRunnerClient()
+        client = TeikrClient()
         (tmp_path / "other_word.png").write_bytes(b"fake-image-bytes")
 
         result = client._wait_for_file(str(tmp_path), "myword", timeout=0.3, poll_interval=0.1)
@@ -148,7 +148,7 @@ class TestWaitForFile:
 
 class TestGenerateImage:
     def test_returns_none_when_the_run_request_fails(self, monkeypatch, tmp_path):
-        client = SDRunnerClient()
+        client = TeikrClient()
 
         def boom(*args, **kwargs):
             raise Exception("connection refused")
@@ -160,7 +160,7 @@ class TestGenerateImage:
         assert result is None
 
     def test_polls_for_the_file_after_a_successful_run_request(self, monkeypatch, tmp_path):
-        client = SDRunnerClient()
+        client = TeikrClient()
         monkeypatch.setattr(client, "run", lambda *args, **kwargs: None)
         (tmp_path / "myword.png").write_bytes(b"fake-image-bytes")
 

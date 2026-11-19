@@ -70,7 +70,7 @@ class ModuleServices:
     session_config: Any
     session_context: Any
     vocabulary_pool: Any = None
-    sd_client: Any = None
+    teikr_client: Any = None
     media: Any = None
     llm: Any = None
     word_reference: Any = None
