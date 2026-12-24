@@ -5,10 +5,11 @@ from types import SimpleNamespace
 import pytest
 
 from Spracherwerb.llm_turn import ask_llm
-from extensions.llm import LLMClient, LLMResponseException, LLMSettings
+from extensions.llm import LLMClient, LLMResponseException, LLMSettings, Message
 from extensions.llm.client import FAILURE_THRESHOLD, THINKING_MODEL_MIN_TIMEOUT
 from extensions.llm.types import Delta, Final
 from extensions.llm_adapter import _CUT_OFF_NOTE, LLM, speakable_text
+from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
 from llm_fakes import FakeBackend, text_script
 
 
@@ -150,3 +151,42 @@ def test_invalid_configuration_raises():
     llm = LLM(SimpleNamespace(llm_model_name="m", llm_thinking_budget_chars="many"))
     with pytest.raises(LLMResponseException):
         llm.generate_response("q")
+
+
+# -- Blacklist --------------------------------------------------------------
+
+@pytest.fixture
+def quax_blacklisted():
+    Blacklist.set_items([BlacklistItem("quax")])
+
+
+def test_a_response_matching_the_blacklist_is_asked_for_again(quax_blacklisted):
+    llm, backend = _llm(text_script("Ein Quax."), text_script("Ein Hund."))
+    result = llm.generate_response("Ein Tier?")
+    assert result.response == "Ein Hund."
+    assert [m.text for m in result.context] == ["Ein Tier?", "Ein Hund."]
+    assert _sent(backend, 0) == _sent(backend, 1)
+
+
+def test_it_gives_up_when_every_response_matches(quax_blacklisted):
+    llm, backend = _llm(*[text_script("Ein Quax.") for _attempt in range(5)])
+    with pytest.raises(LLMResponseException):
+        llm.generate_response("Ein Tier?")
+    assert len(backend.calls) == 4
+
+
+@pytest.mark.parametrize("request_kwargs", [
+    {"query": "Was heißt Quax?"},
+    {"query": "Weiter", "system_prompt": "Thema: Quax"},
+    {"query": "Weiter", "context": [Message.user("Quax?")]},
+])
+def test_what_the_prompt_or_conversation_names_is_allowed(quax_blacklisted, request_kwargs):
+    llm, backend = _llm(text_script("Ein Quax."))
+    assert llm.generate_response(**request_kwargs).response == "Ein Quax."
+    assert len(backend.calls) == 1
+
+
+def test_log_only_mode_keeps_the_response(quax_blacklisted):
+    Blacklist.set_mode(BlacklistMode.LOG_ONLY)
+    llm, _backend = _llm(text_script("Ein Quax."))
+    assert llm.generate_response("Ein Tier?").response == "Ein Quax."

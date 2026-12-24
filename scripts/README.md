@@ -8,6 +8,7 @@ Standalone maintenance scripts. Run them from the repository root, e.g.
 | `fetch_wordreference_translations.py` | Fills `***` placeholders on either side of a needs-translations import file from WordReference, and harvests related phrases. Needs network access. |
 | `lint_translation_import.py` | Checks plain-text import files for problems the app's importer would hide. Takes several files, linted as one, and can write their consolidated, normalized copy. |
 | `key_material.py` | Reports on (`status`) or backs up (`backup`) the encryption key store. See the script's docstring. |
+| `update_default_blacklist.py` | Makes your blacklist the encrypted default shipped with the app. |
 
 Each script's `--help` lists every option.
 

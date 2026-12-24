@@ -16,8 +16,6 @@ from utils.config import Config
 
 _PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 _CONFIG_EXAMPLE = os.path.join(_PROJECT_ROOT, "configs", "config_example.json")
-_BLACKLIST_EXAMPLE = os.path.join(
-    _PROJECT_ROOT, "library_data", "data", "blacklist_example.json")
 
 
 #: Sentinel for "delete this key" in config_from(), distinct from a JSON null.
@@ -41,7 +39,6 @@ def config_from(tmp_path):
         backup_dir = tmp_path / "backup"
         backup_dir.mkdir(exist_ok=True)
         payload["backup_dir"] = str(backup_dir)
-        payload["blacklist_file"] = str(_BLACKLIST_EXAMPLE)
         for key, value in overrides.items():
             if value is _REMOVE:
                 payload.pop(key, None)
@@ -177,22 +174,23 @@ class TestMovedPaths:
         monkeypatch.setattr("utils.app_paths.REPO_ROOT", str(repo))
         return repo
 
-    def test_blacklist_and_voices_are_found_where_they_went(self, config_from, repo):
+    def test_files_and_folders_are_found_where_they_went(self, config_from, repo):
         configs = Path(os.environ["SPRACHERWERB_CONFIGS_DIR"])
-        blacklist = configs / "library_data" / "blacklist.json"
-        blacklist.parent.mkdir()
-        blacklist.write_text("[]", encoding="utf-8")
+        reference = configs / "reference.wav"
+        reference.write_bytes(b"")
         voices = configs / "piper_voices"
         voices.mkdir()
 
         config = config_from(
-            blacklist_file=str(repo / "library_data" / "data" / "blacklist.json"),
+            f5tts_reference_audio=str(repo / "configs" / "reference.wav"),
             piper_voices_dir=str(repo / "configs" / "piper_voices"),
         )
 
-        assert Path(config.blacklist_file) == blacklist
+        assert Path(config.f5tts_reference_audio) == reference
         assert Path(config.piper_voices_dir) == voices
 
-    def test_a_bare_name_finds_the_shipped_example(self, config_from):
-        config = config_from(blacklist_file="blacklist_example.json")
-        assert os.path.samefile(config.blacklist_file, _BLACKLIST_EXAMPLE)
+    def test_a_bare_name_is_looked_up_in_the_configs_dir(self, config_from):
+        reference = Path(os.environ["SPRACHERWERB_CONFIGS_DIR"]) / "reference.wav"
+        reference.write_bytes(b"")
+        config = config_from(f5tts_reference_audio="reference.wav")
+        assert Path(config.f5tts_reference_audio) == reference

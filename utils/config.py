@@ -15,7 +15,6 @@ class Config:
     DIRECTORY_KEYS = ("prompts_directory", "coqui_tts_location", "piper_voices_dir")
     FILEPATH_KEYS = (
         "f5tts_reference_audio", "maskgct_reference_audio", "zonos_reference_audio", "piper_model_path",
-        "blacklist_file",
     )
 
     @staticmethod
@@ -140,7 +139,6 @@ class Config:
         self.debug = False
 
         # File paths
-        self.blacklist_file = os.path.join(app_paths.user_library_data_dir(), "blacklist.json")
         self.backup_dir = None  # Optional external backup directory
 
         # API Keys
@@ -289,11 +287,8 @@ class Config:
         if filepath and filepath.strip() != "":
             filepath = filepath.strip().replace("{HOME}", os.path.expanduser("~"))
             if not os.path.isfile(filepath):
-                candidates = [app_paths.follow_move(filepath)] + [
-                    os.path.join(directory, filepath) for directory in (
-                        app_paths.configs_dir(), app_paths.user_library_data_dir(),
-                        app_paths.resource_path("library_data", "data"))
-                ]
+                candidates = [
+                    app_paths.follow_move(filepath), os.path.join(app_paths.configs_dir(), filepath)]
                 filepath = next((c for c in candidates if os.path.isfile(c)), filepath)
             if not os.path.isfile(filepath):
                 raise Exception(f"Invalid location provided for {key}: {filepath}")

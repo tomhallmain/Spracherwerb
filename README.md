@@ -18,8 +18,8 @@ Most settings can be changed in the app with the "Settings" button in the left p
 
 Your files are kept outside this directory, in `%APPDATA%\spracherwerb` on Windows and `~/.local/share/spracherwerb` elsewhere:
 
-- `configs/` - `config.json`, Piper voices, and your own blacklist in `configs/library_data/blacklist.json`
-- `cache/` - the encrypted application cache, downloaded dictionary and book data, generated images and speech
+- `configs/` - `config.json` and Piper voices
+- `cache/` - the encrypted application cache (which holds your blacklist), downloaded dictionary and book data, generated images and speech
 - `logs/`
 
 Saved translations are in the per-user cache directory of your operating system, with an optional copy in `backup_dir`. Files that earlier versions kept in this directory are moved when the application starts; a file already present in the new location is never overwritten, and the log names each one that was left. If there is no `config.json`, the settings of `configs/config_example.json` apply until you save your own. Set `SPRACHERWERB_APP_DATA_DIR` to use another location; existing files are not moved while it is set.
@@ -49,6 +49,12 @@ The application cache is encrypted, and the keys for it are backed up
 automatically to an external drive (set `SPRACHERWERB_KEY_BACKUP_DIR` to choose
 where). Run `python scripts/key_material.py` to check that backup's state, or
 `python scripts/key_material.py backup` to take one by hand.
+
+## Blacklist
+
+Text from the LLM is checked against a list of words and phrases. A response that matches is asked for again, up to three times, and then dropped, unless what it matches is already in the prompt or the conversation. The "Blacklist" button in the left panel opens the list, where you can edit, import, export and test it, or have matches only written to the log.
+
+A default list applies until you change it; from then on the list is your own. Matching looks at how words start, not at their language, so an English entry can match a harmless German word ("dick", for example). To make your list the shipped default, run `python scripts/update_default_blacklist.py`.
 
 ## Features
 

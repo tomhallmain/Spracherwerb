@@ -2,8 +2,7 @@
 
 Per-user data sits in one app data dir, ``%APPDATA%\\spracherwerb`` on Windows
 and ``~/.local/share/spracherwerb`` elsewhere, holding ``configs/`` (config.json,
-Piper voices, the user's blacklist under ``configs/library_data/``), ``cache/``
-and ``logs/``. SPRACHERWERB_APP_DATA_DIR relocates all of it;
+Piper voices), ``cache/`` and ``logs/``. SPRACHERWERB_APP_DATA_DIR relocates all of it;
 SPRACHERWERB_CONFIGS_DIR, SPRACHERWERB_CACHE_DIR and SPRACHERWERB_LOG_DIR
 relocate one part. Shipped read-only files resolve through resource_path().
 
@@ -37,7 +36,7 @@ _LEGACY_CONFIGS = "configs"
 _LEGACY_LIBRARY_DATA = os.path.join("library_data", "data")
 # Entries of the two folders above that stay: shipped files, and the backup
 # folder, which backup_dir in config.json can name.
-_STAYING = ("config_example.json", "blacklist_example.json", "backup")
+_STAYING = ("config_example.json", "blacklist_default.enc", "blacklist_default.enc.bak", "backup")
 
 # (pattern relative to REPO_ROOT, subdir of the cache dir or "" for its root)
 _LEGACY_CACHE_PATTERNS = (
@@ -80,11 +79,6 @@ def configs_dir() -> str:
     os.makedirs(path, exist_ok=True)
     _migrate_once("configs", _migrate_configs, path)
     return path
-
-
-def user_library_data_dir() -> str:
-    """The user's own library data, such as blacklist.json; not created here."""
-    return os.path.join(configs_dir(), _LIBRARY_DATA_DIR)
 
 
 def cache_dir() -> str:

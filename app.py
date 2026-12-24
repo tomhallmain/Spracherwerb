@@ -5,6 +5,8 @@ from PySide6.QtCore import Qt
 
 from lib.multi_display import SmartMainWindow
 from Spracherwerb.session_controller import SessionController
+from library_data.blacklist import Blacklist
+from ui.blacklist_window import BlacklistWindow
 from ui.media_frame import MediaFrame
 from ui.interaction_panel import InteractionPanel
 from ui.config_panel import ConfigPanel
@@ -26,9 +28,11 @@ class MainWindow(SmartMainWindow):
         self.app_actions = AppActions(
             # ... other callbacks ...
             open_translations_callback=self.open_translations_window,
-            open_settings_callback=self.open_settings_window
+            open_settings_callback=self.open_settings_window,
+            open_blacklist_callback=self.open_blacklist_window
         )
         self.settings_window = None
+        self.blacklist_window = None
         
         # Apply global styling
         self.setStyleSheet(AppStyle.get_global_stylesheet())
@@ -50,6 +54,9 @@ class MainWindow(SmartMainWindow):
             }
         """)
         
+        # Before the first activity starts, which can already ask the LLM.
+        Blacklist.load()
+
         # Session/engine wiring for the interaction panel
         self.session_controller = SessionController()
 
@@ -131,6 +138,17 @@ class MainWindow(SmartMainWindow):
         self.settings_window.session_settings_changed.connect(
             self.session_controller.use_new_session_for_next_activity)
         self.settings_window.show()
+
+    def open_blacklist_window(self):
+        """Open the blacklist window, or bring the open one to the front."""
+        if self.blacklist_window is not None:
+            if self.blacklist_window.isVisible():
+                self.blacklist_window.raise_()
+                self.blacklist_window.activateWindow()
+                return
+            self.blacklist_window.deleteLater()
+        self.blacklist_window = BlacklistWindow(self)
+        self.blacklist_window.show()
 
     def toggle_config_panel(self):
         """Toggle visibility of the configuration panel"""

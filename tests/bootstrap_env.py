@@ -175,9 +175,6 @@ def apply() -> None:
         with open(config_dest, "r", encoding="utf-8") as handle:
             payload = json.load(handle)
         payload["backup_dir"] = backup_dir
-        blacklist_example = project_root / "library_data" / "data" / "blacklist_example.json"
-        if blacklist_example.is_file():
-            payload["blacklist_file"] = str(blacklist_example)
         payload["ignore_missing_api_keys"] = True
         with open(config_dest, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=4)
@@ -191,6 +188,10 @@ def apply() -> None:
     # A second guard behind the overrides: with no user files under REPO_ROOT,
     # a test that gets past them has nothing to move.
     importlib.import_module("utils.app_paths").REPO_ROOT = os.path.join(_cleanup_tmp, "no_repo")
+    # The one shipped file the app can write. Pinned here too for code running
+    # outside a test: session fixtures, and threads that outlive their test.
+    importlib.import_module("library_data.blacklist").DEFAULT_BLACKLIST_FILE = os.path.join(
+        _cleanup_tmp, "blacklist_default.enc")
 
 
 def project_root() -> str:

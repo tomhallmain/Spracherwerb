@@ -67,7 +67,7 @@ class TestMovingConfigs:
     def test_user_files_move_and_shipped_ones_stay(self, fake_repo, target):
         stays = [
             fake_repo("configs/config_example.json"),
-            fake_repo("library_data/data/blacklist_example.json"),
+            fake_repo("library_data/data/blacklist_default.enc"),
             fake_repo("library_data/data/backup/translations_structured_backup.json"),
         ]
         fake_repo("configs/config.json", "mine")

@@ -1,6 +1,7 @@
 """Verify config and app_info_cache isolation for every test run."""
 
 import importlib
+import importlib.util
 import json
 import os
 
@@ -29,7 +30,6 @@ def test_user_file_locations_are_per_test(tmp_path):
     assert app_paths.app_data_dir() == str(tmp_path / "app_data")
     assert app_paths.configs_dir() == str(tmp_path / "configs")
     assert app_paths.cache_dir() == str(tmp_path / "cache")
-    assert app_paths.user_library_data_dir().startswith(str(tmp_path / "configs"))
     assert app_paths.logs_dir() == os.environ["SPRACHERWERB_LOG_DIR"]
 
 
@@ -127,6 +127,85 @@ def test_learning_memory_uses_isolated_cache(tmp_path):
     from Spracherwerb import learning_memory
 
     assert learning_memory._memory_file().startswith(str(tmp_path / "cache"))
+
+
+@pytest.fixture(scope="module")
+def default_blacklist_outside_tests():
+    """Module scope, so it is read before the per-test fixtures apply."""
+    from library_data import blacklist
+
+    return blacklist.DEFAULT_BLACKLIST_FILE
+
+
+def test_the_shipped_blacklist_is_out_of_reach_outside_tests_too(default_blacklist_outside_tests, tmp_path):
+    from library_data import blacklist
+    from utils.app_paths import RESOURCE_ROOT
+
+    assert not default_blacklist_outside_tests.startswith(RESOURCE_ROOT)
+    assert blacklist.DEFAULT_BLACKLIST_FILE.startswith(str(tmp_path))
+
+
+@pytest.mark.parametrize("_run", [1, 2])
+def test_blacklist_changes_do_not_reach_the_next_test(_run):
+    """Each run starts clean although the other changes everything."""
+    from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
+
+    assert Blacklist.items() == []
+    assert Blacklist.mode() is BlacklistMode.REGENERATE
+    assert Blacklist.uses_default()
+    assert BlacklistItem("quax") not in Blacklist.read_default()
+
+    Blacklist.write_default([BlacklistItem("quax")])
+    Blacklist.add(BlacklistItem("zorp"))
+    Blacklist.save()
+    Blacklist.set_mode(BlacklistMode.LOG_ONLY)
+
+
+def test_blacklist_writes_stay_in_the_test_tree(tmp_path):
+    from library_data import blacklist
+    from utils.app_info_cache import app_info_cache
+    from utils.app_paths import resource_path
+
+    with open(resource_path("library_data", "data", "blacklist_default.enc"), "rb") as handle:
+        shipped = handle.read()
+
+    blacklist.Blacklist.add(blacklist.BlacklistItem("quax"))
+    blacklist.Blacklist.save()
+    blacklist.Blacklist.write_default(blacklist.Blacklist.items())
+
+    assert blacklist.app_info_cache is app_info_cache
+    assert (tmp_path / "cache" / "app_info_cache.enc").is_file()
+    with open(resource_path("library_data", "data", "blacklist_default.enc"), "rb") as handle:
+        assert handle.read() == shipped
+
+
+def test_encryption_keys_and_their_backup_stay_in_the_test_tree(tmp_path):
+    from utils.encryptor import default_key_backup_path, key_store_path
+    from utils.globals import AppInfo
+
+    for path in (key_store_path, default_key_backup_path):
+        assert str(path(AppInfo.SERVICE_NAME, AppInfo.APP_IDENTIFIER)).startswith(str(tmp_path))
+
+
+def test_the_check_of_real_files_notices_every_kind_of_change(tmp_path):
+    """On a separate copy of the bootstrap module, watching a folder of its own."""
+    spec = importlib.util.spec_from_file_location(
+        "bootstrap_env_under_test", os.path.join(os.path.dirname(__file__), "bootstrap_env.py"))
+    bootstrap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap)
+    watched = tmp_path / "watched"
+    watched.mkdir()
+    for name in ("kept", "changed", "removed"):
+        (watched / name).write_text("before", encoding="utf-8")
+    bootstrap._real_user_dirs = [watched]
+    bootstrap._real_files_before = bootstrap._real_user_files()
+
+    (watched / "changed").write_text("afterwards", encoding="utf-8")
+    (watched / "removed").unlink()
+    (watched / "created").write_text("new", encoding="utf-8")
+
+    changed = [path for path in bootstrap.changed_real_files() if path.startswith(str(watched))]
+    assert changed == [str(watched / name) for name in ("changed", "created", "removed")]
 
 
 def test_llm_history_uses_isolated_cache(tmp_path):

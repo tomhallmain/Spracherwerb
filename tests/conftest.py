@@ -34,10 +34,10 @@ _bootstrap_mod = importlib.util.module_from_spec(_bootstrap_spec)
 _bootstrap_spec.loader.exec_module(_bootstrap_mod)
 _bootstrap_mod.apply()
 
-_config_example_src = os.path.join(_project_root, "configs", "config_example.json")
-_blacklist_example_src = os.path.join(
-    _project_root, "library_data", "data", "blacklist_example.json"
+_default_blacklist_src = os.path.join(
+    _project_root, "library_data", "data", "blacklist_default.enc"
 )
+_config_example_src = os.path.join(_project_root, "configs", "config_example.json")
 
 
 def repoint_singleton_bindings(monkeypatch, singleton) -> None:
@@ -83,8 +83,6 @@ def _write_isolated_config(configs_dir: Path, backup_dir: Path) -> None:
     with open(config_dest, "r", encoding="utf-8") as handle:
         payload = json.load(handle)
     payload["backup_dir"] = str(backup_dir)
-    if os.path.isfile(_blacklist_example_src):
-        payload["blacklist_file"] = _blacklist_example_src
     payload["ignore_missing_api_keys"] = True
     with open(config_dest, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=4)
@@ -127,12 +125,20 @@ def isolated_singletons(tmp_path, monkeypatch, request):
 
     config_instance = config_module.Config()
     config_instance.backup_dir = str(backup_dir)
-    if os.path.isfile(_blacklist_example_src):
-        config_instance.blacklist_file = _blacklist_example_src
     config_instance.ignore_missing_api_keys = True
     if request.config.getoption("--disable-tts"):
         config_instance.disable_tts = True
     repoint_singleton_bindings(monkeypatch, config_instance)
+
+    # The shipped default stays readable but cannot be overwritten by a test.
+    from library_data import blacklist
+
+    monkeypatch.setattr(blacklist.Blacklist, "_items", [])
+    monkeypatch.setattr(blacklist.Blacklist, "_mode", blacklist.BlacklistMode.REGENERATE)
+    default_blacklist = tmp_path / "blacklist_default.enc"
+    if os.path.isfile(_default_blacklist_src):
+        shutil.copy(_default_blacklist_src, default_blacklist)
+    monkeypatch.setattr(blacklist, "DEFAULT_BLACKLIST_FILE", str(default_blacklist))
 
     yield
 

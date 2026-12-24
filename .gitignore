@@ -15,7 +15,7 @@ configs/*
 library_data/data/*
 !library_data/data/backup
 library_data/data/backup/*
-!library_data/data/blacklist_example.json
+!library_data/data/blacklist_default.enc
 library_data/prose_data/*
 library_data/wiki/*
 muse_memory
