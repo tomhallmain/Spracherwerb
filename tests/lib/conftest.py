@@ -1,4 +1,4 @@
-"""Bootstrap env when ``tests/utils`` is collected without the root conftest."""
+"""Bootstrap env when ``tests/lib`` is collected without the root conftest."""
 
 import importlib.util
 import os

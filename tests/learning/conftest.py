@@ -1,4 +1,4 @@
-"""Bootstrap env when ``tests/Spracherwerb`` is collected without the root conftest."""
+"""Bootstrap env when ``tests/learning`` is collected without the root conftest."""
 
 import importlib.util
 import os

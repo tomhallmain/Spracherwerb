@@ -14,7 +14,7 @@ import pytest
 
 from Spracherwerb.config import Config
 
-_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 _CONFIG_EXAMPLE = os.path.join(_PROJECT_ROOT, "src", "Spracherwerb", "data", "config_example.json")
 
 

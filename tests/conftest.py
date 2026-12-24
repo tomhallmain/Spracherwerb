@@ -35,6 +35,13 @@ _bootstrap_mod = importlib.util.module_from_spec(_bootstrap_spec)
 _bootstrap_spec.loader.exec_module(_bootstrap_mod)
 _bootstrap_mod.apply()
 
+# tests/ is not a package, so the shared LLM doubles are registered by path.
+_fakes_spec = importlib.util.spec_from_file_location(
+    "llm_fakes", os.path.join(os.path.dirname(__file__), "llm_fakes.py"))
+_fakes_mod = importlib.util.module_from_spec(_fakes_spec)
+sys.modules["llm_fakes"] = _fakes_mod
+_fakes_spec.loader.exec_module(_fakes_mod)
+
 _shipped_data = os.path.join(_project_root, "src", "Spracherwerb", "data")
 _default_blacklist_src = os.path.join(_shipped_data, "blacklist_default.enc")
 _config_example_src = os.path.join(_shipped_data, "config_example.json")
