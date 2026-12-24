@@ -1,6 +1,6 @@
 """Tests for the shared dictionary-hint helper (used by GrammarPractice and WritingPractice)."""
 
-from Spracherwerb.dictionary_hint import pick_vocabulary_hint
+from Spracherwerb.learning.dictionary_hint import pick_vocabulary_hint
 
 
 class FakeEntry:

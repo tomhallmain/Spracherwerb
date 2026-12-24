@@ -15,7 +15,7 @@ import time
 
 import pytest
 
-from Spracherwerb.media_generation import MediaEvent, MediaPriority, MediaState
+from Spracherwerb.learning.media_generation import MediaEvent, MediaPriority, MediaState
 from ui.interaction_panel import InteractionPanel
 
 

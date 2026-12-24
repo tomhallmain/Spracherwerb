@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 from utils.config import config
 from lib.logging_setup import get_logger
 
-from Spracherwerb.learning_memory import LearningMemory
+from Spracherwerb.learning.learning_memory import LearningMemory
 
 logger = get_logger(__name__)
 

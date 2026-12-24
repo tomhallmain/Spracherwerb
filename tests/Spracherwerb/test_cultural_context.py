@@ -2,12 +2,12 @@
 
 import pytest
 
-from Spracherwerb import cultural_context
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.cultural_context import MAX_FOLLOW_UP_QUESTIONS, CulturalContext
-from Spracherwerb.session_config import SessionConfig
+from Spracherwerb.learning import cultural_context
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.cultural_context import MAX_FOLLOW_UP_QUESTIONS, CulturalContext
+from Spracherwerb.learning.session_config import SessionConfig
 
 
 @pytest.fixture(autouse=True)

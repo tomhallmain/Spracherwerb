@@ -5,18 +5,18 @@ import random
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.concept_questions import parse_concept_lesson
-from Spracherwerb.conceptual_learning import (
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.concept_questions import parse_concept_lesson
+from Spracherwerb.learning.conceptual_learning import (
     LESSON_ATTEMPTS,
     QUESTIONS_PER_SESSION,
     ConceptualLearning,
     _CONCEPTS_BY_LEVEL,
 )
-from Spracherwerb.learning_memory import LearningMemory
-from Spracherwerb.session_config import SessionConfig
+from Spracherwerb.learning.learning_memory import LearningMemory
+from Spracherwerb.learning.session_config import SessionConfig
 from lib.translations import _
 
 

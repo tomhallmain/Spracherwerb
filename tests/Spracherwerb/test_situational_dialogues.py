@@ -2,13 +2,13 @@
 
 import pytest
 
-from Spracherwerb import situational_dialogues
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.media_generation import MediaGenerationService
-from Spracherwerb.session_config import SessionConfig
-from Spracherwerb.situational_dialogues import GOAL_MARKER, MAX_TURNS, SituationalDialogues
+from Spracherwerb.learning import situational_dialogues
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.media_generation import MediaGenerationService
+from Spracherwerb.learning.session_config import SessionConfig
+from Spracherwerb.learning.situational_dialogues import GOAL_MARKER, MAX_TURNS, SituationalDialogues
 
 
 @pytest.fixture(autouse=True)

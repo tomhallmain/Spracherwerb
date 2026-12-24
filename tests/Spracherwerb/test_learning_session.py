@@ -11,10 +11,10 @@ session layer above it.
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.learning_session import LearningSession
-from Spracherwerb.session_config import SessionConfig
-from Spracherwerb.stub_learning_module import StubLearningModule
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.learning_session import LearningSession
+from Spracherwerb.learning.session_config import SessionConfig
+from Spracherwerb.learning.stub_learning_module import StubLearningModule
 
 
 @pytest.fixture(autouse=True)

@@ -1,4 +1,4 @@
-from Spracherwerb.recall_matching import check_recall_answer, resolve_recall_direction
+from Spracherwerb.learning.recall_matching import check_recall_answer, resolve_recall_direction
 
 
 class TestResolveRecallDirection:

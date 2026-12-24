@@ -10,7 +10,7 @@ from .activity_types import ActivityType
 
 
 class BaseLearningModule(ABC):
-    """Contract implemented by each activity module under ``Spracherwerb/``."""
+    """Contract implemented by each activity module under ``Spracherwerb/learning/``."""
 
     activity_type: ClassVar[ActivityType]
 

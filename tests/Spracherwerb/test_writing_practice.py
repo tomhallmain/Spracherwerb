@@ -2,11 +2,11 @@
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.session_config import SessionConfig
-from Spracherwerb.writing_practice import WritingPractice
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.session_config import SessionConfig
+from Spracherwerb.learning.writing_practice import WritingPractice
 
 
 @pytest.fixture(autouse=True)

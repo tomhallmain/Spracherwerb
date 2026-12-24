@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
 from PySide6.QtCore import Qt
 
 from lib.multi_display import SmartMainWindow
-from Spracherwerb.session_controller import SessionController
+from Spracherwerb.learning.session_controller import SessionController
 from library_data.blacklist import Blacklist
 from ui.blacklist_window import BlacklistWindow
 from ui.media_frame import MediaFrame

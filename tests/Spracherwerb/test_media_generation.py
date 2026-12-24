@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from Spracherwerb.media_generation import (
+from Spracherwerb.learning.media_generation import (
     MediaEvent,
     MediaGenerationService,
     MediaPriority,

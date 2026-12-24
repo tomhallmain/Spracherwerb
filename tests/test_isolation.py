@@ -53,8 +53,8 @@ def test_no_module_keeps_an_earlier_singleton():
     """Under any name, `import config as app_config` included."""
     import sys
 
-    import Spracherwerb.session_controller  # noqa: F401
-    import Spracherwerb.voice  # noqa: F401
+    import Spracherwerb.learning.session_controller  # noqa: F401
+    import Spracherwerb.learning.voice  # noqa: F401
 
     for module_name, class_name in (("utils.config", "Config"), ("utils.app_info_cache", "AppInfoCache")):
         source = importlib.import_module(module_name)
@@ -117,14 +117,14 @@ def test_extension_caches_use_isolated_cache(tmp_path, module_name, class_name, 
 
 
 def test_activity_image_caches_use_isolated_cache(tmp_path):
-    from Spracherwerb import situational_dialogues, visual_vocabulary
+    from Spracherwerb.learning import situational_dialogues, visual_vocabulary
 
     for module in (situational_dialogues, visual_vocabulary):
         assert str(module.image_cache_dir()).startswith(str(tmp_path / "cache"))
 
 
 def test_learning_memory_uses_isolated_cache(tmp_path):
-    from Spracherwerb import learning_memory
+    from Spracherwerb.learning import learning_memory
 
     assert learning_memory._memory_file().startswith(str(tmp_path / "cache"))
 

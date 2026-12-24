@@ -2,9 +2,9 @@
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.session_controller import SessionController
-from Spracherwerb.stub_learning_module import StubLearningModule
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.session_controller import SessionController
+from Spracherwerb.learning.stub_learning_module import StubLearningModule
 
 
 @pytest.fixture(autouse=True)

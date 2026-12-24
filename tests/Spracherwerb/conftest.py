@@ -15,7 +15,7 @@ if "SPRACHERWERB_CACHE_DIR" not in os.environ:
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_registry import ActivityRegistry
 
 
 @pytest.fixture(autouse=True)

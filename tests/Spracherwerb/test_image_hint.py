@@ -7,8 +7,8 @@ thing worth pinning is that only the current item waits.
 
 import pytest
 
-from Spracherwerb import image_hint
-from Spracherwerb.media_generation import MediaGenerationService
+from Spracherwerb.learning import image_hint
+from Spracherwerb.learning.media_generation import MediaGenerationService
 
 
 class FakeTeikrClient:

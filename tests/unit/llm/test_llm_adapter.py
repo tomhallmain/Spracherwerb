@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from Spracherwerb.llm_turn import ask_llm
+from Spracherwerb.learning.llm_turn import ask_llm
 from extensions.llm import LLMClient, LLMResponseException, LLMSettings, Message
 from extensions.llm.client import FAILURE_THRESHOLD, THINKING_MODEL_MIN_TIMEOUT
 from extensions.llm.types import Delta, Final

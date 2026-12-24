@@ -2,12 +2,12 @@
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.grammar_practice import EXERCISES_PER_SESSION, GrammarPractice, _TOPICS_BY_LEVEL
-from Spracherwerb.learning_memory import LearningMemory
-from Spracherwerb.session_config import SessionConfig
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.grammar_practice import EXERCISES_PER_SESSION, GrammarPractice, _TOPICS_BY_LEVEL
+from Spracherwerb.learning.learning_memory import LearningMemory
+from Spracherwerb.learning.session_config import SessionConfig
 
 
 @pytest.fixture(autouse=True)

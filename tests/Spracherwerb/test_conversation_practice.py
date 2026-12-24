@@ -2,11 +2,11 @@
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.conversation_practice import MAX_TURNS, ConversationPractice
-from Spracherwerb.session_config import SessionConfig
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.conversation_practice import MAX_TURNS, ConversationPractice
+from Spracherwerb.learning.session_config import SessionConfig
 
 
 @pytest.fixture(autouse=True)

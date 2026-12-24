@@ -2,13 +2,13 @@
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ActivityStartResult, ActivityTurnResult
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.learning_engine import LearningEngine
-from Spracherwerb.session_config import SessionConfig
-from Spracherwerb.session_context import SessionContext
-from Spracherwerb.stub_learning_module import StubLearningModule
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ActivityStartResult, ActivityTurnResult
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.learning_engine import LearningEngine
+from Spracherwerb.learning.session_config import SessionConfig
+from Spracherwerb.learning.session_context import SessionContext
+from Spracherwerb.learning.stub_learning_module import StubLearningModule
 from utils.config import config
 from utils.vocabulary_pool import VocabularyPool
 

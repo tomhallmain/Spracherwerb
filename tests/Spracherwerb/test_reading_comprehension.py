@@ -2,11 +2,11 @@
 
 import pytest
 
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.reading_comprehension import EXCERPT_TARGET_WORDS, ReadingComprehension
-from Spracherwerb.session_config import SessionConfig
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.reading_comprehension import EXCERPT_TARGET_WORDS, ReadingComprehension
+from Spracherwerb.learning.session_config import SessionConfig
 from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
 
 

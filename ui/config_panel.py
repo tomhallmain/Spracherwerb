@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QComboBox,
                              QListWidget, QLabel)
 from PySide6.QtCore import Qt, Signal
 
-from Spracherwerb.activity_types import ActivityType
+from Spracherwerb.learning.activity_types import ActivityType
 from ui.gutenberg_search_window import GutenbergSearchWindow
 from utils.config import config
 from lib.translations import _, mark_for_translation

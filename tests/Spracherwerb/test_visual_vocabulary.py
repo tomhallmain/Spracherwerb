@@ -2,14 +2,14 @@
 
 import pytest
 
-from Spracherwerb import visual_vocabulary
-from Spracherwerb.activity_registry import ActivityRegistry
-from Spracherwerb.activity_results import ModuleServices
-from Spracherwerb.activity_types import ActivityType
-from Spracherwerb.learning_memory import LearningMemory
-from Spracherwerb.media_generation import MediaGenerationService
-from Spracherwerb.session_config import SessionConfig
-from Spracherwerb.visual_vocabulary import VisualVocabulary
+from Spracherwerb.learning import visual_vocabulary
+from Spracherwerb.learning.activity_registry import ActivityRegistry
+from Spracherwerb.learning.activity_results import ModuleServices
+from Spracherwerb.learning.activity_types import ActivityType
+from Spracherwerb.learning.learning_memory import LearningMemory
+from Spracherwerb.learning.media_generation import MediaGenerationService
+from Spracherwerb.learning.session_config import SessionConfig
+from Spracherwerb.learning.visual_vocabulary import VisualVocabulary
 
 
 @pytest.fixture(autouse=True)

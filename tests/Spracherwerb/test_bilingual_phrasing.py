@@ -1,4 +1,4 @@
-from Spracherwerb.bilingual_phrasing import bilingual_phrase
+from Spracherwerb.learning.bilingual_phrasing import bilingual_phrase
 
 PHRASEBOOK = {
     'de': {'greet': 'Hallo, {name}!'},

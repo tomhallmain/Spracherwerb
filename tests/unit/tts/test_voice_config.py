@@ -2,12 +2,12 @@
 
 import pytest
 
-from Spracherwerb.voice import Voice
+from Spracherwerb.learning.voice import Voice
 from tts.providers import TTSProviderType
 
 
 def _config_for(provider, monkeypatch):
-    monkeypatch.setattr("Spracherwerb.voice.app_config.disable_tts", True)
+    monkeypatch.setattr("Spracherwerb.learning.voice.app_config.disable_tts", True)
     voice = Voice(voice_name="Royston Min")
     voice._provider = provider
     return voice._make_config()
