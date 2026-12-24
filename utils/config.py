@@ -2,30 +2,27 @@ import json
 import os
 import sys
 
-from utils.cache_paths import spracherwerb_configs_dir
+from utils import app_paths
 from utils.utils import Utils
 from utils.logging_setup import get_logger
 from utils.translations import _
 
 logger = get_logger("config")
 
-root_dir = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-configs_dir = os.path.join(root_dir, "configs")
-library_data_dir = os.path.join(root_dir, "library_data", "data")
-
 
 class Config:
-    CONFIGS_DIR_LOC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "configs")
+    EXAMPLE_CONFIG_LOC = app_paths.resource_path("configs", "config_example.json")
     DIRECTORY_KEYS = ("prompts_directory", "coqui_tts_location", "piper_voices_dir")
     FILEPATH_KEYS = (
         "f5tts_reference_audio", "maskgct_reference_audio", "zonos_reference_audio", "piper_model_path",
+        "blacklist_file",
     )
 
     @staticmethod
     def resolve_config_path():
-        """Resolve the active config file path, preferring config.json."""
-        configs_dir = os.environ.get("SPRACHERWERB_CONFIGS_DIR") or Config.CONFIGS_DIR_LOC
-        configs = [f.path for f in os.scandir(configs_dir) if f.is_file() and f.path.endswith(".json")]
+        """The user's config file, preferring config.json; the shipped example
+        if there is none."""
+        configs = [f.path for f in os.scandir(app_paths.configs_dir()) if f.is_file() and f.path.endswith(".json")]
         config_path = None
         for candidate in configs:
             basename = os.path.basename(candidate)
@@ -35,7 +32,7 @@ class Config:
             if basename != "config_example.json":
                 config_path = candidate
         if config_path is None:
-            config_path = os.path.join(Config.CONFIGS_DIR_LOC, "config_example.json")
+            config_path = Config.EXAMPLE_CONFIG_LOC
         return config_path
 
     def __init__(self, config_path=None):
@@ -143,7 +140,7 @@ class Config:
         self.debug = False
 
         # File paths
-        self.blacklist_file = os.path.join(root_dir, "data", "blacklist.json")
+        self.blacklist_file = os.path.join(app_paths.user_library_data_dir(), "blacklist.json")
         self.backup_dir = None  # Optional external backup directory
 
         # API Keys
@@ -182,7 +179,6 @@ class Config:
             "vocabulary_difficulty",
             "grammar_difficulty",
             "ui_language",
-            "blacklist_file",
             "backup_dir",
             "tts_provider",
             "kokoro_model",
@@ -282,6 +278,7 @@ class Config:
                 loc = loc.strip().replace("{HOME}", os.path.expanduser("~"))
             if not sys.platform == "win32" and "\\" in loc:
                 loc = loc.replace("\\", "/")
+            loc = app_paths.follow_move(loc)
             if not Utils.isdir_with_retry(loc):
                 raise Exception(f"Invalid location provided for {key}: {loc}")
             return loc
@@ -290,16 +287,14 @@ class Config:
     def validate_and_set_filepath(self, key, override=False):
         filepath = key if override else self.dict[key]
         if filepath and filepath.strip() != "":
-            if "{HOME}" in filepath:
-                filepath = filepath.strip().replace("{HOME}", os.path.expanduser("~"))
-            elif not os.path.isfile(filepath):
-                try_path = os.path.join(configs_dir, filepath)
-                if os.path.isfile(try_path):
-                    filepath = try_path
-                else:
-                    try_path = os.path.join(library_data_dir, filepath)
-                    if os.path.isfile(try_path):
-                        filepath = try_path
+            filepath = filepath.strip().replace("{HOME}", os.path.expanduser("~"))
+            if not os.path.isfile(filepath):
+                candidates = [app_paths.follow_move(filepath)] + [
+                    os.path.join(directory, filepath) for directory in (
+                        app_paths.configs_dir(), app_paths.user_library_data_dir(),
+                        app_paths.resource_path("library_data", "data"))
+                ]
+                filepath = next((c for c in candidates if os.path.isfile(c)), filepath)
             if not os.path.isfile(filepath):
                 raise Exception(f"Invalid location provided for {key}: {filepath}")
             return filepath
@@ -351,7 +346,7 @@ class Config:
         be rewritten. Loaded from the example, a config.json is created."""
         path = self.config_path
         if os.path.basename(path) == "config_example.json":
-            path = os.path.join(spracherwerb_configs_dir() or os.path.dirname(path), "config.json")
+            path = os.path.join(app_paths.configs_dir(), "config.json")
         tmp_path = f"{path}.tmp"
         try:
             with open(self.config_path, "r", encoding="utf-8") as f:

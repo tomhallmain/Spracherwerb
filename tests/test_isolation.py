@@ -23,6 +23,32 @@ def test_config_and_cache_use_per_test_directories(tmp_path):
     assert app_info_cache._json_loc.startswith(str(cache_dir))
 
 
+def test_user_file_locations_are_per_test(tmp_path):
+    from utils import app_paths
+
+    assert app_paths.app_data_dir() == str(tmp_path / "app_data")
+    assert app_paths.configs_dir() == str(tmp_path / "configs")
+    assert app_paths.cache_dir() == str(tmp_path / "cache")
+    assert app_paths.user_library_data_dir().startswith(str(tmp_path / "configs"))
+    assert app_paths.logs_dir() == os.environ["SPRACHERWERB_LOG_DIR"]
+
+
+@pytest.mark.parametrize("unset", ["SPRACHERWERB_CONFIGS_DIR", "SPRACHERWERB_CACHE_DIR"])
+def test_a_missing_override_still_stays_in_the_test_tree(tmp_path, monkeypatch, unset):
+    from utils import app_paths
+
+    monkeypatch.delenv(unset)
+    assert app_paths.configs_dir().startswith(str(tmp_path))
+    assert app_paths.cache_dir().startswith(str(tmp_path))
+
+
+def test_the_move_out_of_the_repo_cannot_reach_the_real_one():
+    from utils import app_paths
+
+    assert not os.path.exists(app_paths.REPO_ROOT)
+    assert app_paths.REPO_ROOT != app_paths.RESOURCE_ROOT
+
+
 def test_no_module_keeps_an_earlier_singleton():
     """Under any name, `import config as app_config` included."""
     import sys

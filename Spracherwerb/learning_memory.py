@@ -12,7 +12,7 @@ logger = get_logger(__name__)
 
 
 def _memory_file() -> str:
-    """The pickle file: in the working directory, or SPRACHERWERB_CACHE_DIR when set."""
+    """The pickle file, in the cache directory."""
     return resolve_cache_file('learning_memory')
 
 

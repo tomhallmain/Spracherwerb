@@ -57,13 +57,8 @@ def cleanup_orphaned_output_files(directory: str) -> int:
     return removed
 
 
-# Where TTS output goes unless SPRACHERWERB_CACHE_DIR is set, in which case it
-# goes to <that directory>/tts_output.
-PROJECT_OUTPUT_DIRECTORY = os.path.join(os.path.dirname(os.path.dirname(__file__)), "tts_output")
-
-
 def default_output_directory() -> str:
-    return str(resolve_cache_subdir("tts_output", PROJECT_OUTPUT_DIRECTORY))
+    return str(resolve_cache_subdir("tts_output"))
 
 
 def cleanup_default_output_directory(directory: Optional[str] = None) -> int:

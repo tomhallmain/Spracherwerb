@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import atexit
 import importlib
+import importlib.util
+import json
+import logging
 import os
 import shutil
 import tempfile
@@ -19,6 +22,7 @@ from pathlib import Path
 _applied = False
 _cleanup_tmp: str | None = None
 _fake_keyring: "_FakeKeyring | None" = None
+_real_files_before: "dict[str, tuple] | None" = None
 
 
 class _FakeKeyring:
@@ -94,15 +98,68 @@ def _pin_log_dir() -> None:
         os.environ["SPRACHERWERB_CACHE_DIR"], "logs")
 
 
+def _real_user_files() -> "dict[str, tuple]":
+    """(size, mtime) of the user's own files, by path: in the repo, and in the
+    app data and translations directories as they are without the overrides."""
+    root = Path(__file__).resolve().parent.parent
+    files = [*root.glob("app_info_cache.*"), root / "learning_memory"]
+    folders = [root / "configs", root / "library_data" / "data", root / "cache",
+               root / "tts_output", *_real_user_dirs]
+    for folder in folders:
+        files += folder.rglob("*")
+    found = {}
+    for path in files:
+        try:
+            if path.is_file():
+                stat = path.stat()
+                found[str(path)] = (stat.st_size, stat.st_mtime_ns)
+        except OSError:
+            continue
+    return found
+
+
+def _find_real_user_dirs() -> "list[Path]":
+    """Called before the overrides are set. app_paths is loaded from its file,
+    since importing the utils package would create the singletons."""
+    spec = importlib.util.spec_from_file_location(
+        "spracherwerb_tests_real_app_paths",
+        Path(__file__).resolve().parent.parent / "utils" / "app_paths.py")
+    app_paths = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(app_paths)
+    app_data = Path(app_paths.app_data_dir())
+    dirs = [app_data / "configs", app_data / "cache"]
+    try:
+        import appdirs
+        dirs.append(Path(appdirs.user_cache_dir("Spracherwerb", "Spracherwerb")) / "translations")
+    except ImportError:
+        pass
+    return dirs
+
+
+_real_user_dirs: "list[Path]" = []
+
+
+def changed_real_files() -> "list[str]":
+    """The user's own files created, changed or removed since apply()."""
+    if _real_files_before is None:
+        return []
+    after = _real_user_files()
+    return sorted(path for path in _real_files_before.keys() | after.keys()
+                  if _real_files_before.get(path) != after.get(path))
+
+
 def apply() -> None:
-    global _applied, _cleanup_tmp
+    global _applied, _cleanup_tmp, _real_user_dirs, _real_files_before
     if _applied:
         return
+    _real_user_dirs = _find_real_user_dirs()
+    _real_files_before = _real_user_files()
 
     project_root = Path(__file__).resolve().parent.parent
     config_example = project_root / "configs" / "config_example.json"
 
     _cleanup_tmp = tempfile.mkdtemp(prefix="spracherwerb_tests_")
+    os.environ["SPRACHERWERB_APP_DATA_DIR"] = os.path.join(_cleanup_tmp, "app_data")
     os.environ["SPRACHERWERB_CACHE_DIR"] = os.path.join(_cleanup_tmp, "cache")
     os.environ["SPRACHERWERB_CONFIGS_DIR"] = os.path.join(_cleanup_tmp, "configs")
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -113,25 +170,27 @@ def apply() -> None:
     if config_example.is_file():
         config_dest = os.path.join(os.environ["SPRACHERWERB_CONFIGS_DIR"], "config.json")
         shutil.copy(config_example, config_dest)
-        try:
-            import json
-
-            with open(config_dest, "r", encoding="utf-8") as handle:
-                payload = json.load(handle)
-            payload["backup_dir"] = backup_dir
-            blacklist_example = project_root / "library_data" / "data" / "blacklist_example.json"
-            if blacklist_example.is_file():
-                payload["blacklist_file"] = str(blacklist_example)
-            payload["ignore_missing_api_keys"] = True
-            with open(config_dest, "w", encoding="utf-8") as handle:
-                json.dump(payload, handle, indent=4)
-        except Exception:
-            pass
+        # An error here must stop the run: the example's own backup_dir is a
+        # path in the user's home directory.
+        with open(config_dest, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        payload["backup_dir"] = backup_dir
+        blacklist_example = project_root / "library_data" / "data" / "blacklist_example.json"
+        if blacklist_example.is_file():
+            payload["blacklist_file"] = str(blacklist_example)
+        payload["ignore_missing_api_keys"] = True
+        with open(config_dest, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=4)
     atexit.register(shutil.rmtree, _cleanup_tmp, True)
+    # Runs before the rmtree: Windows cannot delete a log file that is open.
+    atexit.register(logging.shutdown)
     _applied = True
     _pin_key_backup_dir()
     _pin_log_dir()
     install_fake_keyring()
+    # A second guard behind the overrides: with no user files under REPO_ROOT,
+    # a test that gets past them has nothing to move.
+    importlib.import_module("utils.app_paths").REPO_ROOT = os.path.join(_cleanup_tmp, "no_repo")
 
 
 def project_root() -> str:

@@ -8,6 +8,7 @@ Nested conftest files mirror the same bootstrap for alternate collection orders.
 
 import importlib
 import importlib.util
+import json
 import os
 import shutil
 import sys
@@ -79,19 +80,14 @@ def _write_isolated_config(configs_dir: Path, backup_dir: Path) -> None:
         return
     config_dest = configs_dir / "config.json"
     shutil.copy(_config_example_src, config_dest)
-    try:
-        import json
-
-        with open(config_dest, "r", encoding="utf-8") as handle:
-            payload = json.load(handle)
-        payload["backup_dir"] = str(backup_dir)
-        if os.path.isfile(_blacklist_example_src):
-            payload["blacklist_file"] = _blacklist_example_src
-        payload["ignore_missing_api_keys"] = True
-        with open(config_dest, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, indent=4)
-    except Exception:
-        pass
+    with open(config_dest, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    payload["backup_dir"] = str(backup_dir)
+    if os.path.isfile(_blacklist_example_src):
+        payload["blacklist_file"] = _blacklist_example_src
+    payload["ignore_missing_api_keys"] = True
+    with open(config_dest, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=4)
 
 
 @pytest.fixture(autouse=True)
@@ -105,6 +101,7 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     backup_dir.mkdir()
     _write_isolated_config(configs_dir, backup_dir)
 
+    monkeypatch.setenv("SPRACHERWERB_APP_DATA_DIR", str(tmp_path / "app_data"))
     monkeypatch.setenv("SPRACHERWERB_CACHE_DIR", str(cache_dir))
     monkeypatch.setenv("SPRACHERWERB_CONFIGS_DIR", str(configs_dir))
     monkeypatch.setenv("SPRACHERWERB_KEY_BACKUP_DIR", str(tmp_path / "key_backup"))
@@ -240,7 +237,23 @@ def mock_wikimedia_commons():
 
 
 def pytest_sessionfinish(session, exitstatus):
-    """Remove disposable TTS artifacts left in tts_output by integration tests."""
+    """Remove disposable TTS artifacts left in tts_output by integration tests,
+    and fail the run if any of the user's own files changed during it."""
     from tts.output_cleanup import cleanup_default_output_directory
 
     cleanup_default_output_directory()
+
+    _changed_real_files.extend(_bootstrap_mod.changed_real_files())
+    if _changed_real_files:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+_changed_real_files = []
+
+
+def pytest_terminal_summary(terminalreporter):
+    if _changed_real_files:
+        terminalreporter.section("USER FILES CHANGED DURING THE TEST RUN", red=True)
+        terminalreporter.line("Expected if the app was running at the same time; otherwise isolation failed.")
+        for path in _changed_real_files:
+            terminalreporter.line(path)

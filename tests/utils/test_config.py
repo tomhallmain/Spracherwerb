@@ -8,6 +8,7 @@ has to mean "not set" and leave the default alone.
 
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -27,10 +28,9 @@ _REMOVE = object()
 def config_from(tmp_path):
     """Build a Config from config_example.json with *overrides* applied.
 
-    The example ships real user paths -- ``backup_dir`` and ``blacklist_file``
-    both expand ``{HOME}`` -- and a Config built straight from it resolves them
-    against the developer's own home directory. Config.__init__ only stats
-    them, but ``backup_dir`` is where TranslationDataManager writes its backup,
+    The example ships a real user path -- ``backup_dir`` expands ``{HOME}`` --
+    and a Config built straight from it resolves that against the developer's
+    own home directory. Config.__init__ only stats it, but ``backup_dir`` is where TranslationDataManager writes its backup,
     so anything reached from such a config would write there for real. Pinned
     into tmp_path here for the same reason tests/conftest.py pins them for the
     singleton.
@@ -157,7 +157,7 @@ class TestSaveValues:
         example = project_configs / "config_example.json"
         os.replace(config_from().config_path, example)
         before = self._stored(example)
-        monkeypatch.setattr(Config, "CONFIGS_DIR_LOC", str(project_configs))
+        monkeypatch.setattr(Config, "EXAMPLE_CONFIG_LOC", str(example))
         monkeypatch.setenv("SPRACHERWERB_CONFIGS_DIR", str(override))
 
         config = Config()
@@ -166,3 +166,33 @@ class TestSaveValues:
         assert self._stored(example) == before
         assert os.listdir(project_configs) == ["config_example.json"]
         assert self._stored(override / "config.json") == {**before, "font_size": 20}
+
+
+class TestMovedPaths:
+    """Paths in config.json that name files since moved out of the repo."""
+
+    @pytest.fixture
+    def repo(self, tmp_path, monkeypatch):
+        repo = tmp_path / "repo"
+        monkeypatch.setattr("utils.app_paths.REPO_ROOT", str(repo))
+        return repo
+
+    def test_blacklist_and_voices_are_found_where_they_went(self, config_from, repo):
+        configs = Path(os.environ["SPRACHERWERB_CONFIGS_DIR"])
+        blacklist = configs / "library_data" / "blacklist.json"
+        blacklist.parent.mkdir()
+        blacklist.write_text("[]", encoding="utf-8")
+        voices = configs / "piper_voices"
+        voices.mkdir()
+
+        config = config_from(
+            blacklist_file=str(repo / "library_data" / "data" / "blacklist.json"),
+            piper_voices_dir=str(repo / "configs" / "piper_voices"),
+        )
+
+        assert Path(config.blacklist_file) == blacklist
+        assert Path(config.piper_voices_dir) == voices
+
+    def test_a_bare_name_finds_the_shipped_example(self, config_from):
+        config = config_from(blacklist_file="blacklist_example.json")
+        assert os.path.samefile(config.blacklist_file, _BLACKLIST_EXAMPLE)

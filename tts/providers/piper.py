@@ -23,8 +23,7 @@ Auto-download
 If piper_model_path is not set (or does not exist), the provider will
 auto-download a voice for the requested language code, provided
 piper_auto_download is True in config.  Models are cached in
-piper_voices_dir (default: configs/piper_voices/, under
-SPRACHERWERB_CONFIGS_DIR when that is set).
+piper_voices_dir (default: piper_voices/ in the user's configs directory).
 
 Manual use
 ----------
@@ -42,7 +41,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from tts.providers import BaseTTSProvider
-from utils.cache_paths import spracherwerb_configs_dir
+from utils.app_paths import configs_dir
 from utils.logging_setup import get_logger
 from utils.translations import _
 
@@ -50,9 +49,8 @@ logger = get_logger(__name__)
 
 
 def _default_voices_dir() -> Path:
-    """configs/piper_voices in the project, or under SPRACHERWERB_CONFIGS_DIR when set."""
-    configs_dir = spracherwerb_configs_dir() or Path(__file__).resolve().parents[2] / "configs"
-    return Path(configs_dir) / "piper_voices"
+    """piper_voices in the user's configs directory."""
+    return Path(configs_dir()) / "piper_voices"
 
 
 _VOICES_INDEX_URL = (

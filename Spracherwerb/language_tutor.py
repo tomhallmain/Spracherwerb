@@ -219,9 +219,6 @@ class LanguageTutorManager:
             }
         ]
         
-        # Create the configs directory if it doesn't exist
-        Path("configs").mkdir(exist_ok=True)
-
         # Load the default tutors
         for tutor_data in default_tutors:
             tutor = LanguageTutor.from_dict(tutor_data)

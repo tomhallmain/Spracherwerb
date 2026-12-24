@@ -288,7 +288,7 @@
         "situational_dialogue"
     ],
     
-    "blacklist_file": "{HOME}/Spracherwerb/library_data/data/blacklist_example.json",
+    "blacklist_file": "blacklist_example.json",
     
     "api_keys": {
         "forvo": null,

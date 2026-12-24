@@ -1,8 +1,6 @@
 """Integration tests for the Wiktionary extension."""
 
 import pytest
-from pathlib import Path
-import shutil
 from extensions.wiktionary import Wiktionary, WiktionaryEntry
 
 # Calls a live external service; deselected unless you run with -m network.
@@ -10,13 +8,6 @@ pytestmark = pytest.mark.network
 
 class TestWiktionary:
     """Integration test suite for the Wiktionary extension."""
-
-    def setup_method(self):
-        """Clear cache before each test."""
-        cache_dir = Path("cache/wiktionary")
-        if cache_dir.exists():
-            shutil.rmtree(cache_dir)
-        cache_dir.mkdir(parents=True, exist_ok=True)
 
     def test_initialization(self):
         """Test that the Wiktionary instance initializes correctly."""

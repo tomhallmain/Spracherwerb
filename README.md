@@ -8,13 +8,21 @@ NOTE: This project is a work in progress, and the features listed below may not 
 
 - Download Coqui-TTS source from https://github.com/coqui-ai/TTS
 - Install Coqui-TTS using `pip install -e.`
-- Set `coqui_tts_location` in config.json in configs folder to the path of Coqui-TTS source.
+- Set `coqui_tts_location` in config.json (see Configuration) to the path of Coqui-TTS source.
 - Set up an LLM server. The default is Ollama: install it following the instructions at https://github.com/ollama/ollama, pull a model, and ensure it is serving with `ollama serve`. Other servers can be used through `llm_backend` below.
 - In a virtual environment, run `pip install -r requirements.txt` on this directory.
 
 ## Configuration
 
-Most settings can be changed in the app with the "Settings" button in the left panel, which writes them to `configs/config.json`. The rest are edited in that file.
+Most settings can be changed in the app with the "Settings" button in the left panel, which writes them to `config.json`. The rest are edited in that file.
+
+Your files are kept outside this directory, in `%APPDATA%\spracherwerb` on Windows and `~/.local/share/spracherwerb` elsewhere:
+
+- `configs/` - `config.json`, Piper voices, and your own blacklist in `configs/library_data/blacklist.json`
+- `cache/` - the encrypted application cache, downloaded dictionary and book data, generated images and speech
+- `logs/`
+
+Saved translations are in the per-user cache directory of your operating system, with an optional copy in `backup_dir`. Files that earlier versions kept in this directory are moved when the application starts; a file already present in the new location is never overwritten, and the log names each one that was left. If there is no `config.json`, the settings of `configs/config_example.json` apply until you save your own. Set `SPRACHERWERB_APP_DATA_DIR` to use another location; existing files are not moved while it is set.
 
 - Set `LANGUAGE` environment variable to your target language code. If not supported, the language will default to English.
     - NOTE: Currently, Coqui-TTS has limited support for non-Roman characters. Support for additional writing systems will be added as better open-source TTS solutions become available.
@@ -30,7 +38,7 @@ Most settings can be changed in the app with the "Settings" button in the left p
 - `llm_context_length`, `llm_keep_alive` - Ollama only: context size in tokens (0 = the model's default) and how long the model stays loaded, e.g. `10m`.
 - `llm_use_streaming` - Receive responses piece by piece rather than all at once.
 - `llm_stream_redundancy`, `llm_thinking_budget_chars` - Stop repetitive or stalled output early (implies streaming). The budget limits the characters a model may spend reasoning before its answer (default: 8000).
-- `llm_track_prompts_and_responses` - Write prompts and responses, including your answers, to a JSON file in `cache/llm`.
+- `llm_track_prompts_and_responses` - Write prompts and responses, including your answers, to a JSON file in `cache/llm` of the application data directory.
 - `text_cleaner_ruleset` - Add rules to this list to edit text before it is spoken by the application
 - `prompts_directory` - Directory containing prompts for different topics and languages. Supports:
   - System prompts in root directory
