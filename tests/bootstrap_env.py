@@ -3,7 +3,8 @@ Test environment bootstrap (cache/config paths, offscreen Qt, fake keyring).
 
 Called at import time from ``tests/conftest.py`` and nested ``conftest.py`` files
 so env vars exist before ``utils`` singletons load. Safe to call multiple times;
-only the first call creates temp dirs.
+only the first call creates temp dirs. The directories are assigned even when
+the shell already defines them, since an inherited value could be a real one.
 """
 
 from __future__ import annotations
@@ -78,10 +79,8 @@ def _pin_key_backup_dir() -> None:
     with no destination set it picks the first writable external drive it finds
     -- the developer's actual USB stick.
     """
-    os.environ.setdefault(
-        "SPRACHERWERB_KEY_BACKUP_DIR",
-        os.path.join(os.environ["SPRACHERWERB_CACHE_DIR"], "key_backup"),
-    )
+    os.environ["SPRACHERWERB_KEY_BACKUP_DIR"] = os.path.join(
+        os.environ["SPRACHERWERB_CACHE_DIR"], "key_backup")
 
 
 def _pin_log_dir() -> None:
@@ -91,19 +90,13 @@ def _pin_log_dir() -> None:
     deletes old files, so an unpinned run writes into, and prunes, the
     developer's own log directory.
     """
-    os.environ.setdefault(
-        "SPRACHERWERB_LOG_DIR",
-        os.path.join(os.environ["SPRACHERWERB_CACHE_DIR"], "logs"),
-    )
+    os.environ["SPRACHERWERB_LOG_DIR"] = os.path.join(
+        os.environ["SPRACHERWERB_CACHE_DIR"], "logs")
 
 
 def apply() -> None:
     global _applied, _cleanup_tmp
-    if _applied or os.environ.get("SPRACHERWERB_CACHE_DIR"):
-        _applied = True
-        _pin_key_backup_dir()
-        _pin_log_dir()
-        install_fake_keyring()
+    if _applied:
         return
 
     project_root = Path(__file__).resolve().parent.parent

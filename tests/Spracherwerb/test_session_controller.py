@@ -172,3 +172,36 @@ class TestMediaListener:
         controller.set_media_listener(lambda event: None)
 
         assert manager.session is None
+
+
+class TestNewSessionForNextActivity:
+    def test_the_current_activity_continues_and_the_next_gets_a_new_session(self):
+        manager = FakeSessionManager()
+        controller = SessionController(session_manager=manager)
+        controller.start_activity("vocabulary_builder")
+        first = manager.session
+
+        controller.use_new_session_for_next_activity()
+        controller.send_message("Hund")
+        assert manager.session is first
+
+        controller.start_activity("grammar_practice")
+        second = manager.session
+        assert second is not first
+
+        controller.start_activity("writing_practice")
+        assert manager.session is second
+
+    def test_the_replaced_activity_is_completed(self, monkeypatch):
+        completed = []
+        monkeypatch.setattr(
+            FakeSession, "complete_current_activity", lambda self: completed.append(self))
+        manager = FakeSessionManager()
+        controller = SessionController(session_manager=manager)
+        controller.start_activity("vocabulary_builder")
+        first = manager.session
+
+        controller.use_new_session_for_next_activity()
+        controller.start_activity("grammar_practice")
+
+        assert completed == [first]

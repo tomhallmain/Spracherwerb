@@ -128,11 +128,15 @@ class ConfigPanel(QWidget):
         
         translations_group.setLayout(translations_layout)
         
+        self.settings_button = QPushButton(_("Settings"))
+        self.settings_button.clicked.connect(self._open_settings)
+        
         # Add groups to main layout
         layout.addWidget(language_group)
         layout.addWidget(mode_group)
         layout.addWidget(books_group)
         layout.addWidget(translations_group)
+        layout.addWidget(self.settings_button)
         layout.addStretch()
         
         # Store selected books
@@ -162,6 +166,11 @@ class ConfigPanel(QWidget):
         """Open the translations window using the app actions callback."""
         if self.app_actions and self.app_actions.open_translations:
             self.app_actions.open_translations()
+    
+    def _open_settings(self):
+        """Open the settings window using the app actions callback."""
+        if self.app_actions and self.app_actions.open_settings:
+            self.app_actions.open_settings()
     
     def on_source_language_changed(self, language):
         """Handle source language change."""

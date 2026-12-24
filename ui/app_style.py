@@ -121,6 +121,18 @@ class AppStyle:
                 height: 0px;
             }}
             
+            QTabBar::tab {{
+                background-color: {colors['accent']};
+                color: {colors['text']};
+                border: 1px solid {colors['highlight']};
+                padding: 6px 14px;
+            }}
+            
+            QTabBar::tab:selected {{
+                background-color: {colors['highlight']};
+                border-bottom: 2px solid {cls.Colors.PRIMARY};
+            }}
+            
             QProgressBar {{
                 border: 1px solid {colors['highlight']};
                 border-radius: 4px;

@@ -39,37 +39,29 @@ _blacklist_example_src = os.path.join(
 )
 
 
-def repoint_singleton_bindings(monkeypatch, attr_name, old_obj, new_obj) -> None:
-    """Repoint every module-level binding of *old_obj* to *new_obj*.
+def repoint_singleton_bindings(monkeypatch, singleton) -> None:
+    """Repoint every module-level binding of *singleton*'s class to it.
 
     A module doing ``from utils.config import config`` at import time holds its
-    own reference, so patching the source module alone leaves that binding on
-    the un-isolated singleton -- which is never reset between tests, so its
-    values leak into whatever runs next and a test passes for the wrong reason.
+    own reference, so patching the source module alone would leave it on an
+    instance that is never reset between tests, or that writes outside this
+    test's directory. Sweeping sys.modules covers all of them: the ``utils``
+    package's re-exports, the test modules, and aliases (``import config as
+    app_config``).
 
-    Sweeping sys.modules covers every such binding, including the ``utils``
-    package's re-exports and the test modules themselves. A hand-maintained
-    list of modules to patch is the obvious alternative, and it goes out of
-    date silently: ``utils.translation_data_manager`` holds a ``config``
-    binding whose ``backup_dir`` is the user's real one, so missing it has a
-    test writing a translations backup there. The identity check touches only
-    bindings to the exact old object, and modules imported later reach the new
-    object through the already-patched source module.
-
-    Two things it cannot reach: a reference copied onto an instance attribute
-    (``self.config = config``), which needs its owner rebuilt; and a module
-    first imported *during* a test, which binds that test's instance --
-    monkeypatch never set that binding, so it survives teardown and later
-    sweeps no longer recognise it. That second one only bites a module reached
-    exclusively by a lazy import; anything a test module imports at the top is
-    in sys.modules before the first sweep runs.
+    Matching by type also covers a module first imported during an earlier
+    test, which is still bound to that test's instance. A reference copied onto
+    an instance attribute (``self.config = config``) is out of reach; its owner
+    has to be rebuilt.
     """
     for module in list(sys.modules.values()):
         try:
-            if getattr(module, attr_name, None) is old_obj:
-                monkeypatch.setattr(module, attr_name, new_obj)
-        except Exception:
+            names = [name for name, value in list(vars(module).items())
+                     if type(value) is type(singleton)]
+        except TypeError:  # not every sys.modules entry has a __dict__
             continue
+        for name in names:
+            monkeypatch.setattr(module, name, singleton)
 
 
 def pytest_addoption(parser):
@@ -134,10 +126,7 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     cache_module = importlib.import_module("utils.app_info_cache")
     config_module = importlib.import_module("utils.config")
 
-    repoint_singleton_bindings(
-        monkeypatch, "app_info_cache",
-        cache_module.app_info_cache, cache_module.AppInfoCache(),
-    )
+    repoint_singleton_bindings(monkeypatch, cache_module.AppInfoCache())
 
     config_instance = config_module.Config()
     config_instance.backup_dir = str(backup_dir)
@@ -146,11 +135,27 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     config_instance.ignore_missing_api_keys = True
     if request.config.getoption("--disable-tts"):
         config_instance.disable_tts = True
-    repoint_singleton_bindings(
-        monkeypatch, "config", config_module.config, config_instance
-    )
+    repoint_singleton_bindings(monkeypatch, config_instance)
 
     yield
+
+
+@pytest.fixture(autouse=True)
+def fresh_llm_state(isolated_singletons):
+    """Reset what the LLM layer keeps process-wide: the client, failure and
+    request counts, health cache, request gates and the decrypted API key."""
+    from extensions.llm import usage
+    from utils.llm_config import clear_llm_client
+    from utils.llm_secrets import forget_cached_api_key
+
+    def reset():
+        clear_llm_client()
+        usage.reset_usage()
+        forget_cached_api_key()
+
+    reset()
+    yield
+    reset()
 
 
 @pytest.fixture(scope="session")

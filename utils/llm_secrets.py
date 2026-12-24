@@ -89,7 +89,10 @@ def _move_into_store(c, plaintext: str) -> None:
     cannot be written."""
     if not _write_store(plaintext):
         return
-    if c.save_value(LLM_API_KEY_ID, ""):
+    saved = c.save_values({LLM_API_KEY_ID: ""})
+    # Cleared here even if the file keeps it, so it is moved once per start.
+    c.llm_api_key = ""
+    if saved:
         logger.info(_("The LLM API key was moved from config.json into encrypted storage"))
     else:
         logger.warning(_("The LLM API key is now stored encrypted, but could not be removed from config.json"))

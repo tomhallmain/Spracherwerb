@@ -22,6 +22,7 @@ class AppActions:
                  show_error_callback=placeholder_callback,  # For showing error messages
                  shutdown_callback=placeholder_callback,  # For application shutdown
                  open_translations_callback=placeholder_callback,  # For opening the translations window
+                 open_settings_callback=placeholder_callback,  # For opening the settings window
                  ):
         # Media and content display
         self.update_media_frame = update_media_frame_callback
@@ -51,4 +52,5 @@ class AppActions:
         
         # Window management
         self.open_translations = open_translations_callback
+        self.open_settings = open_settings_callback
 

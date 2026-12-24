@@ -8,6 +8,7 @@ from Spracherwerb.session_controller import SessionController
 from ui.media_frame import MediaFrame
 from ui.interaction_panel import InteractionPanel
 from ui.config_panel import ConfigPanel
+from ui.settings_window import SettingsWindow
 from ui.translations_window import TranslationsWindow
 from ui.app_style import AppStyle
 from ui.app_actions import AppActions
@@ -24,8 +25,10 @@ class MainWindow(SmartMainWindow):
         # Initialize AppActions
         self.app_actions = AppActions(
             # ... other callbacks ...
-            open_translations_callback=self.open_translations_window
+            open_translations_callback=self.open_translations_window,
+            open_settings_callback=self.open_settings_window
         )
+        self.settings_window = None
         
         # Apply global styling
         self.setStyleSheet(AppStyle.get_global_stylesheet())
@@ -116,6 +119,19 @@ class MainWindow(SmartMainWindow):
         self.config_panel.languages_changed.connect(translations_window.update_language_display)
         translations_window.show()
     
+    def open_settings_window(self):
+        """Open the settings window, or bring the open one to the front."""
+        if self.settings_window is not None:
+            if self.settings_window.isVisible():
+                self.settings_window.raise_()
+                self.settings_window.activateWindow()
+                return
+            self.settings_window.deleteLater()
+        self.settings_window = SettingsWindow(self)
+        self.settings_window.session_settings_changed.connect(
+            self.session_controller.use_new_session_for_next_activity)
+        self.settings_window.show()
+
     def toggle_config_panel(self):
         """Toggle visibility of the configuration panel"""
         if self.config_panel.isVisible():

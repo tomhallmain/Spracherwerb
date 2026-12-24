@@ -2,6 +2,7 @@ import json
 import os
 import sys
 
+from utils.cache_paths import spracherwerb_configs_dir
 from utils.utils import Utils
 from utils.logging_setup import get_logger
 from utils.translations import _
@@ -15,6 +16,10 @@ library_data_dir = os.path.join(root_dir, "library_data", "data")
 
 class Config:
     CONFIGS_DIR_LOC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "configs")
+    DIRECTORY_KEYS = ("prompts_directory", "coqui_tts_location", "piper_voices_dir")
+    FILEPATH_KEYS = (
+        "f5tts_reference_audio", "maskgct_reference_audio", "zonos_reference_audio", "piper_model_path",
+    )
 
     @staticmethod
     def resolve_config_path():
@@ -199,6 +204,10 @@ class Config:
                 if key in self.dict["api_keys"]:
                     self.api_keys[key] = self.dict["api_keys"][key]
         
+        # Merged, so a key missing from the file keeps its default.
+        if isinstance(self.dict.get("learning_config"), dict):
+            self.learning_config.update(self.dict["learning_config"])
+
         self.set_values(int,
             "max_chunk_tokens",
             "daily_goal_minutes",
@@ -243,17 +252,8 @@ class Config:
             "number_words",
         )
         
-        self.set_directories(
-            "prompts_directory",
-            "coqui_tts_location",
-            "piper_voices_dir",
-        )
-        self.set_filepaths(
-            "f5tts_reference_audio",
-            "maskgct_reference_audio",
-            "zonos_reference_audio",
-            "piper_model_path",
-        )
+        self.set_directories(*self.DIRECTORY_KEYS)
+        self.set_filepaths(*self.FILEPATH_KEYS)
 
         if self.backup_dir is not None:
             try:
@@ -287,8 +287,8 @@ class Config:
             return loc
         return None
 
-    def validate_and_set_filepath(self, key):
-        filepath = self.dict[key]
+    def validate_and_set_filepath(self, key, override=False):
+        filepath = key if override else self.dict[key]
         if filepath and filepath.strip() != "":
             if "{HOME}" in filepath:
                 filepath = filepath.strip().replace("{HOME}", os.path.expanduser("~"))
@@ -345,23 +345,32 @@ class Config:
                     logger.warning(f"Failed to set {name} from config.json file. Ensure the key is set.")
 
 
-    def save_value(self, key, value) -> bool:
-        """Set *key* here and in the config file, leaving the file's other
-        values as they are. False if the file could not be rewritten."""
-        setattr(self, key, value)
-        self.dict[key] = value
-        tmp_path = f"{self.config_path}.tmp"
+    def save_values(self, values: dict) -> bool:
+        """Set *values* here and in the config file, leaving the file's other
+        values as they are. False, with nothing changed, if the file could not
+        be rewritten. Loaded from the example, a config.json is created."""
+        path = self.config_path
+        if os.path.basename(path) == "config_example.json":
+            path = os.path.join(spracherwerb_configs_dir() or os.path.dirname(path), "config.json")
+        tmp_path = f"{path}.tmp"
         try:
             with open(self.config_path, "r", encoding="utf-8") as f:
                 stored = json.load(f)
-            stored[key] = value
+            stored.update(values)
             with open(tmp_path, "w", encoding="utf-8") as f:
                 json.dump(stored, f, indent=4, ensure_ascii=False)
-            os.replace(tmp_path, self.config_path)
-            return True
+            os.replace(tmp_path, path)
         except (OSError, ValueError) as e:
-            logger.error(_("Could not save {0} to the config file: {1}").format(key, e))
+            logger.error(_("Could not save the config file: {0}").format(e))
             return False
+        self.config_path = path
+        self.dict.update(values)
+        for key, value in values.items():
+            setattr(self, key, value)
+        # The file holds paths as entered; the attributes hold resolved ones.
+        self.set_directories(*(k for k in values if k in self.DIRECTORY_KEYS or k == "backup_dir"))
+        self.set_filepaths(*(k for k in values if k in self.FILEPATH_KEYS))
+        return True
 
     def get_subdirectories(self):
         subdirectories = {}

@@ -14,6 +14,8 @@ NOTE: This project is a work in progress, and the features listed below may not 
 
 ## Configuration
 
+Most settings can be changed in the app with the "Settings" button in the left panel, which writes them to `configs/config.json`. The rest are edited in that file.
+
 - Set `LANGUAGE` environment variable to your target language code. If not supported, the language will default to English.
     - NOTE: Currently, Coqui-TTS has limited support for non-Roman characters. Support for additional writing systems will be added as better open-source TTS solutions become available.
 - `muse_config`

@@ -25,6 +25,7 @@ class SessionController:
         self._session_id: Optional[str] = None
         self._current_activity_type: Optional[str] = None
         self._media_listener: Optional[Callable] = None
+        self._new_session_wanted = False
 
     def set_media_listener(self, listener: Optional[Callable]) -> None:
         """Register a callback for media generation events.
@@ -70,6 +71,10 @@ class SessionController:
         session = self.session_manager.get_active_session()
         if self._current_activity_type is not None:
             session.complete_current_activity()
+        if self._new_session_wanted:
+            self.reset()
+            self._ensure_session()
+            session = self.session_manager.get_active_session()
         result = session.start_activity(activity_type)
         self._current_activity_type = activity_type
         return result
@@ -81,6 +86,12 @@ class SessionController:
         session = self.session_manager.get_active_session()
         return session.process_user_response(message)
 
+    def use_new_session_for_next_activity(self) -> None:
+        """Let the current activity continue and start the next one in a new
+        session, for settings a session reads only when it is created."""
+        if self._session_id is not None:
+            self._new_session_wanted = True
+
     def reset(self) -> None:
         """Drop the active session so the next activity starts fresh.
 
@@ -90,5 +101,6 @@ class SessionController:
         """
         if self._session_id is not None:
             self.session_manager.end_session()
+        self._new_session_wanted = False
         self._session_id = None
         self._current_activity_type = None

@@ -81,7 +81,8 @@ class Voice:
         return TTSConfig(
             model=coqui_model,
             provider=self._provider,
-            voice=self._voice_name,
+            # A Coqui speaker name; the other providers take theirs from config.
+            voice=self._voice_name if self._provider == TTSProviderType.COQUI else None,
             language=self._language,
             filepath="spracherwerb_voice",
             overwrite=overwrite,

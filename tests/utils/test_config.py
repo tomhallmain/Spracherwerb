@@ -114,3 +114,55 @@ class TestValuesStillLoad:
     def test_a_missing_key_keeps_its_default(self, config_from):
         config = config_from(teikr_client_id=_REMOVE)
         assert config.teikr_client_id is None
+
+
+class TestLearningConfig:
+    def test_values_from_the_file_are_merged_over_the_defaults(self, config_from):
+        default = config_from(learning_config=_REMOVE).learning_config
+        config = config_from(learning_config={"max_new_words_per_session": 3})
+        assert config.learning_config == {**default, "max_new_words_per_session": 3}
+
+
+class TestSaveValues:
+    @staticmethod
+    def _stored(path):
+        with open(path, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def test_other_values_in_the_file_are_kept(self, config_from):
+        config = config_from(unknown_key="kept")
+        before = self._stored(config.config_path)
+        assert config.save_values({"font_size": 20})
+        assert config.font_size == 20
+        assert self._stored(config.config_path) == {**before, "font_size": 20}
+
+    def test_an_unreadable_file_is_left_alone(self, config_from):
+        config = config_from()
+        before = config.font_size
+        with open(config.config_path, "w", encoding="utf-8") as handle:
+            handle.write("{broken")
+        assert not config.save_values({"font_size": before + 1})
+        assert config.font_size == before
+        with open(config.config_path, encoding="utf-8") as handle:
+            assert handle.read() == "{broken"
+
+    def test_without_a_config_file_one_is_created_in_the_configs_dir(
+            self, config_from, tmp_path, monkeypatch):
+        """The example comes from the project and must stay as it is; the new
+        file belongs in the overridden directory, not beside the example."""
+        project_configs = tmp_path / "project_configs"
+        override = tmp_path / "empty_configs"
+        project_configs.mkdir()
+        override.mkdir()
+        example = project_configs / "config_example.json"
+        os.replace(config_from().config_path, example)
+        before = self._stored(example)
+        monkeypatch.setattr(Config, "CONFIGS_DIR_LOC", str(project_configs))
+        monkeypatch.setenv("SPRACHERWERB_CONFIGS_DIR", str(override))
+
+        config = Config()
+        assert config.save_values({"font_size": 20})
+
+        assert self._stored(example) == before
+        assert os.listdir(project_configs) == ["config_example.json"]
+        assert self._stored(override / "config.json") == {**before, "font_size": 20}

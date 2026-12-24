@@ -1,6 +1,7 @@
 """Verify config and app_info_cache isolation for every test run."""
 
 import importlib
+import json
 import os
 
 import pytest
@@ -20,6 +21,43 @@ def test_config_and_cache_use_per_test_directories(tmp_path):
     assert config.ignore_missing_api_keys is True
     assert app_info_cache._cache_loc.startswith(str(cache_dir))
     assert app_info_cache._json_loc.startswith(str(cache_dir))
+
+
+def test_no_module_keeps_an_earlier_singleton():
+    """Under any name, `import config as app_config` included."""
+    import sys
+
+    import Spracherwerb.session_controller  # noqa: F401
+    import Spracherwerb.voice  # noqa: F401
+
+    for module_name, class_name in (("utils.config", "Config"), ("utils.app_info_cache", "AppInfoCache")):
+        source = importlib.import_module(module_name)
+        singleton_class = getattr(source, class_name)
+        current = getattr(source, module_name.rpartition(".")[2])
+        stale = [
+            f"{module.__name__}.{name}"
+            for module in list(sys.modules.values()) if hasattr(module, "__dict__")
+            for name, value in list(vars(module).items())
+            if type(value) is singleton_class and value is not current
+        ]
+        assert stale == []
+
+
+def test_saved_settings_go_to_the_per_test_config(tmp_path):
+    from utils.config import config
+
+    assert config.save_values({"font_size": 31})
+    with open(tmp_path / "configs" / "config.json", encoding="utf-8") as handle:
+        assert json.load(handle)["font_size"] == 31
+
+
+def test_llm_state_is_fresh():
+    from extensions.llm import usage
+    from utils import llm_config, llm_secrets
+
+    assert llm_config._client is None
+    assert llm_secrets._cached is None
+    assert usage._session == {}
 
 
 def test_translation_data_manager_uses_isolated_cache(tmp_path):

@@ -32,7 +32,7 @@ def _stored_config():
 
 def _enter_key(value):
     """As if the user had written it into config.json before the start."""
-    assert config.save_value("llm_api_key", value)
+    assert config.save_values({"llm_api_key": value})
 
 
 def test_other_config_objects_supply_their_own_key():

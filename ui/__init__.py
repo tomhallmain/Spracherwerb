@@ -7,6 +7,7 @@ from ui.config_panel import ConfigPanel
 from ui.gutenberg_search_window import GutenbergSearchWindow
 from ui.interaction_panel import InteractionPanel
 from ui.media_frame import MediaFrame
+from ui.settings_window import SettingsWindow
 
 __all__ = [
     'AppActions',
@@ -16,4 +17,5 @@ __all__ = [
     'GutenbergSearchWindow',
     'InteractionPanel',
     'MediaFrame',
+    'SettingsWindow',
 ]
