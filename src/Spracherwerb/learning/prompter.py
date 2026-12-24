@@ -11,23 +11,21 @@ class Prompter:
     """Manages prompt loading, language support, and learning activity history for the language learning application.
     
     The Prompter class handles three types of prompts:
-    1. System prompts: Located in the root prompts directory, used for core functionality
+    1. General prompts: Located directly in the prompts directory, used for core functionality
     2. Language-specific prompts: Located in language subdirectories (e.g., 'en/', 'de/')
     3. Dynamic prompts: Generated through translation when language-specific versions don't exist
     
     Prompt Directory Structure:
         data/prompts/
+        ├── translate_de.txt        # General prompts
+        ├── gutenberg_search.txt
         ├── en/                     # English prompts (fallback language)
-        │   ├── vocabulary.txt
-        │   ├── grammar.txt
-        │   └── conversation.txt
+        │   ├── quote.txt
+        │   └── …
         ├── de/                     # German prompts
-        │   ├── vocabulary.txt
-        │   └── grammar.txt
-        ├── system/                 # System prompts
-        │   ├── pronunciation.txt
-        │   └── translation.txt
-        └── activities/            # Activity-specific prompts (ActivityType values)
+        │   ├── quote.txt
+        │   └── …
+        └── activities/             # Activity-specific prompts (ActivityType values)
             ├── vocabulary_builder.txt
             ├── grammar_practice.txt
             └── …
@@ -36,10 +34,10 @@ class Prompter:
         prompter = Prompter()
         
         # Get a language-specific prompt with fallback
-        vocab_prompt = prompter.get_prompt("vocabulary", language_code="de")
+        quote_prompt = prompter.get_prompt("quote", language_code="de")
         
-        # Get a system prompt
-        pronunciation_prompt = prompter.get_prompt("system/pronunciation")
+        # Get a general prompt
+        translation_prompt = prompter.get_prompt("translate_de")
         
         # Get a prompt for a learning activity
         vocab_prompt = prompter.get_prompt("vocabulary_builder", language_code="de")
@@ -169,7 +167,7 @@ class Prompter:
         Returns:
             str: A prompt that instructs the LLM how to translate the content
         """
-        translation_prompt = self.get_prompt("system/translate_" + language_code)
+        translation_prompt = self.get_prompt("translate_" + language_code)
         translation_prompt = translation_prompt.replace("#LANGUAGE", language_name_english)
         translation_prompt = translation_prompt.replace("#PROMPT", prompt)
         return translation_prompt
@@ -178,9 +176,9 @@ class Prompter:
         """Get a prompt from the prompts directory with language support.
         
         Search order:
-        1. Language-specific directory (e.g., 'de/vocabulary.txt')
-        2. English directory if fallback enabled (e.g., 'en/vocabulary.txt')
-        3. System directory (e.g., 'system/pronunciation.txt')
+        1. Language-specific directory (e.g., 'de/quote.txt')
+        2. English directory if fallback enabled (e.g., 'en/quote.txt')
+        3. The prompts directory itself (e.g., 'translate_de.txt')
         4. Activities directory (e.g., 'activities/visual_vocabulary.txt')
         
         Args:
@@ -210,10 +208,10 @@ class Prompter:
                 with open(english_path, "r", encoding="utf-8") as f:
                     return f.read()
                     
-        # Try system prompts directory
-        system_path = os.path.join(self.prompts_dir, "system", f"{prompt_name}.txt")
-        if os.path.exists(system_path):
-            with open(system_path, "r", encoding="utf-8") as f:
+        # Try the prompts directory itself
+        general_path = os.path.join(self.prompts_dir, f"{prompt_name}.txt")
+        if os.path.exists(general_path):
+            with open(general_path, "r", encoding="utf-8") as f:
                 return f.read()
                 
         # Try activities directory
