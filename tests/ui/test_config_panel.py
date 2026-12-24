@@ -2,8 +2,8 @@
 
 import pytest
 
-import ui.config_panel as config_panel_module
-from ui.config_panel import ACTIVITY_MODES, PROFICIENCY_LEVELS, ConfigPanel
+import Spracherwerb.ui.config_panel as config_panel_module
+from Spracherwerb.ui.config_panel import ACTIVITY_MODES, PROFICIENCY_LEVELS, ConfigPanel
 
 
 def fake_translate(msgid):

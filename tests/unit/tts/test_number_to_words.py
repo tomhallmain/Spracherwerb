@@ -1,6 +1,6 @@
 import pytest
 
-from tts.text_cleaner_ruleset import NumberToWordsConverter, TextCleanerRuleset
+from Spracherwerb.tts.text_cleaner_ruleset import NumberToWordsConverter, TextCleanerRuleset
 from lib.translations import I18N
 
 

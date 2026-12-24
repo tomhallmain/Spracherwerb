@@ -17,7 +17,7 @@ from lib.translations import _
 from Spracherwerb.vocabulary.translation_data_manager import TranslationDataManager
 from Spracherwerb.vocabulary import translation_import
 from Spracherwerb.vocabulary import translation_listing
-from ui.translation_dialog import TranslationDialog
+from Spracherwerb.ui.translation_dialog import TranslationDialog
 
 
 class TranslationsWindow(SmartWindow):

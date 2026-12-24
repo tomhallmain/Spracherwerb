@@ -17,7 +17,7 @@ from extensions.llm.settings import (
     BACKEND_ANTHROPIC, BACKEND_OLLAMA, BACKEND_OPENAI_COMPATIBLE, DEFAULT_BASE_URLS, is_remote_url,
 )
 from lib.multi_display import SmartWindow
-from ui.app_style import AppStyle
+from Spracherwerb.ui.app_style import AppStyle
 from Spracherwerb.config import config
 from Spracherwerb.llm.llm_config import USER_AGENT, llm_settings_from_config
 from Spracherwerb.llm.llm_secrets import LLM_API_KEY_ID, get_llm_api_key, set_llm_api_key

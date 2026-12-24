@@ -8,9 +8,9 @@ import pytest
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox
 
-import ui.settings_window as settings_module
+import Spracherwerb.ui.settings_window as settings_module
 from extensions.llm import HealthStatus, LLMResponseException
-from ui.settings_window import TTS_PROVIDERS, SettingsWindow
+from Spracherwerb.ui.settings_window import TTS_PROVIDERS, SettingsWindow
 from Spracherwerb.config import Config, config
 from lib.translations import _
 

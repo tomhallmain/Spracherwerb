@@ -16,7 +16,7 @@ import time
 import pytest
 
 from Spracherwerb.learning.media_generation import MediaEvent, MediaPriority, MediaState
-from ui.interaction_panel import InteractionPanel
+from Spracherwerb.ui.interaction_panel import InteractionPanel
 
 
 def pump(qapp, predicate, timeout=5.0):

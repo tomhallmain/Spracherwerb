@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtWidgets import QDialog, QMessageBox
 
-import ui.blacklist_window as window_module
+import Spracherwerb.ui.blacklist_window as window_module
 from Spracherwerb.blacklist import Blacklist, BlacklistItem, BlacklistMode
-from ui.blacklist_window import BlacklistItemDialog, BlacklistTestDialog, BlacklistWindow
+from Spracherwerb.ui.blacklist_window import BlacklistItemDialog, BlacklistTestDialog, BlacklistWindow
 from lib.translations import _
 
 

@@ -3,7 +3,7 @@
 import pytest
 
 from Spracherwerb.learning.voice import Voice
-from tts.providers import TTSProviderType
+from Spracherwerb.tts.providers import TTSProviderType
 
 
 def _config_for(provider, monkeypatch):

@@ -22,7 +22,7 @@ import os
 import shutil
 from typing import Any, Dict, List, Optional
 
-from tts.providers import BaseTTSProvider
+from Spracherwerb.tts.providers import BaseTTSProvider
 from lib.logging_setup import get_logger
 from lib.translations import _
 

@@ -24,8 +24,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from tts.providers import BaseTTSProvider, TTSProviderType
-from tts.tts_runner import TTSConfig, TextToSpeechRunner
+from Spracherwerb.tts.providers import BaseTTSProvider, TTSProviderType
+from Spracherwerb.tts.tts_runner import TTSConfig, TextToSpeechRunner
 
 
 # ---------------------------------------------------------------------------
@@ -67,7 +67,7 @@ def _make_runner(tmp_path, monkeypatch, generation_delay: float = 0.0) -> TextTo
     combine_audio_files is replaced with a no-op so sox is never invoked.
     """
     provider = _StubProvider(generation_delay=generation_delay)
-    monkeypatch.setattr("tts.tts_runner.get_provider", lambda config: provider)
+    monkeypatch.setattr("Spracherwerb.tts.tts_runner.get_provider", lambda config: provider)
 
     config = TTSConfig(
         model=None,

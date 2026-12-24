@@ -8,7 +8,7 @@ transition, and that a bad path reports rather than failing silently.
 import pytest
 from PySide6.QtGui import QImage
 
-from ui.media_frame import MediaFrame, MediaType, scale_dims
+from Spracherwerb.ui.media_frame import MediaFrame, MediaType, scale_dims
 
 
 @pytest.fixture

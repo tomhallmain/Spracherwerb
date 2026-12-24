@@ -2,7 +2,7 @@
 
 import pytest
 
-from ui.interaction_panel import InteractionPanel
+from Spracherwerb.ui.interaction_panel import InteractionPanel
 
 
 @pytest.fixture

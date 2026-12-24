@@ -13,8 +13,8 @@ tts_runner_imported = False
 
 try:
     logger.info("Importing tts_runner...")
-    from tts.tts_runner import TextToSpeechRunner, TTSConfig
-    from tts.providers import TTSProviderType
+    from Spracherwerb.tts.tts_runner import TextToSpeechRunner, TTSConfig
+    from Spracherwerb.tts.providers import TTSProviderType
     tts_runner_imported = True
 except Exception as e:
     logger.error(str(e))

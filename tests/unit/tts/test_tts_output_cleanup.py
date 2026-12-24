@@ -1,4 +1,4 @@
-from tts.output_cleanup import (
+from Spracherwerb.tts.output_cleanup import (
     cleanup_orphaned_output_files,
     is_orphaned_output_wav,
     is_removable_output_file,

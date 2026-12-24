@@ -1,6 +1,6 @@
 import re
 
-from tts.text_cleaner_ruleset import TextCleanerRuleset
+from Spracherwerb.tts.text_cleaner_ruleset import TextCleanerRuleset
 from Spracherwerb.config import config
 from lib.translations import _
 from lib.utils import Utils

@@ -8,7 +8,7 @@ allowed to appear, and which controls apply to the media in hand.
 import pytest
 from PySide6.QtWidgets import QWidget
 
-from ui.media_controls_overlay import (
+from Spracherwerb.ui.media_controls_overlay import (
     MediaControlsOverlay,
     PAUSE_ICON,
     PLAY_ICON,

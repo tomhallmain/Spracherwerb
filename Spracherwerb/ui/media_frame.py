@@ -31,8 +31,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QEvent, QPoint, QRect, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QCursor, QImage, QImageReader, QMovie, QPainter, QPixmap
 
-from ui.app_style import AppStyle
-from ui.media_controls_overlay import MediaControlsOverlay, OVERLAY_HEIGHT
+from Spracherwerb.ui.app_style import AppStyle
+from Spracherwerb.ui.media_controls_overlay import MediaControlsOverlay, OVERLAY_HEIGHT
 from lib.logging_setup import get_logger
 from lib.translations import _
 from Spracherwerb.config import config
@@ -53,7 +53,7 @@ except ImportError:
 # Every exception is caught, not just ImportError: python-vlc raises OSError
 # when it cannot find libvlc, which is exactly the missing-runtime case this
 # guard exists for. Letting it escape would take the whole ui package down at
-# import, since ui/__init__.py imports this module.
+# import, since Spracherwerb/ui/__init__.py imports this module.
 try:
     from lib.vlc_plugin_cache import ensure_vlc_plugin_cache_if_stale
 

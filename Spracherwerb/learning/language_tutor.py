@@ -5,7 +5,7 @@ from typing import List, Dict, Optional, Any
 from pathlib import Path
 import time
 
-from tts.speakers import speakers
+from Spracherwerb.tts.speakers import speakers
 from Spracherwerb.config import config
 from lib.utils import Utils
 from lib.translations import _

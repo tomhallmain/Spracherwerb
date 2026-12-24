@@ -241,7 +241,7 @@ def mock_wikimedia_commons():
 def pytest_sessionfinish(session, exitstatus):
     """Remove disposable TTS artifacts left in tts_output by integration tests,
     and fail the run if any of the user's own files changed during it."""
-    from tts.output_cleanup import cleanup_default_output_directory
+    from Spracherwerb.tts.output_cleanup import cleanup_default_output_directory
 
     cleanup_default_output_directory()
 

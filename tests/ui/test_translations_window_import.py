@@ -6,7 +6,7 @@ tests stay free of the Qt import chain.
 
 import pytest
 
-from ui.translations_window import TranslationsWindow
+from Spracherwerb.ui.translations_window import TranslationsWindow
 
 SAMPLE = "die Stange - pole, rod, rail\nkaum - just, barely\n"
 

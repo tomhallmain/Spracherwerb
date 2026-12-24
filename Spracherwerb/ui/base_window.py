@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont
 
 from lib.multi_display import SmartWindow
-from ui.app_style import AppStyle
+from Spracherwerb.ui.app_style import AppStyle
 
 
 class BaseWindow(SmartWindow):

@@ -215,13 +215,13 @@ def test_llm_history_uses_isolated_cache(tmp_path):
 
 
 def test_tts_output_uses_isolated_cache(tmp_path):
-    from tts.output_cleanup import default_output_directory
+    from Spracherwerb.tts.output_cleanup import default_output_directory
 
     assert default_output_directory().startswith(str(tmp_path / "cache"))
 
 
 def test_piper_voices_use_isolated_configs(tmp_path):
-    from tts.providers.piper import _default_voices_dir
+    from Spracherwerb.tts.providers.piper import _default_voices_dir
 
     assert str(_default_voices_dir()).startswith(str(tmp_path / "configs"))
 

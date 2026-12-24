@@ -9,10 +9,11 @@ import uuid
 
 import music_tag
 
-from tts.output_cleanup import cleanup_default_output_directory, is_orphaned_output_wav
+from Spracherwerb.tts.output_cleanup import cleanup_default_output_directory, is_orphaned_output_wav
+from lib.app_paths import resource_path
 from lib.cache_paths import CachePath
-from tts.providers import BaseTTSProvider, TTSProviderType, get_provider
-from tts.chunker import Chunker
+from Spracherwerb.tts.providers import BaseTTSProvider, TTSProviderType, get_provider
+from Spracherwerb.tts.chunker import Chunker
 from Spracherwerb.config import config
 from lib.job_queue import JobQueue
 from lib.logging_setup import get_logger
@@ -140,7 +141,7 @@ class TextToSpeechRunner:
     QUEUES = [] # TODO multiple named queues
     VLC_MEDIA_PLAYER = vlc.MediaPlayer()
     output_directory = CachePath("tts_output")
-    lib_sounds = os.path.join(os.path.dirname(os.path.dirname(__file__)), "lib", "sounds")
+    lib_sounds = resource_path("lib", "sounds")
 
     def __init__(self, config: TTSConfig):
         self.config = config
