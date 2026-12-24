@@ -9,8 +9,7 @@ NOTE: This project is a work in progress, and the features listed below may not 
 - Download Coqui-TTS source from https://github.com/coqui-ai/TTS
 - Install Coqui-TTS using `pip install -e.`
 - Set `coqui_tts_location` in config.json in configs folder to the path of Coqui-TTS source.
-- Download and install Ollama following the instructions at https://github.com/ollama/ollama
-- Ensure Ollama is operational and serving with `ollama serve`
+- Set up an LLM server. The default is Ollama: install it following the instructions at https://github.com/ollama/ollama, pull a model, and ensure it is serving with `ollama serve`. Other servers can be used through `llm_backend` below.
 - In a virtual environment, run `pip install -r requirements.txt` on this directory.
 
 ## Configuration
@@ -20,7 +19,16 @@ NOTE: This project is a work in progress, and the features listed below may not 
 - `muse_config`
     - `muse_language_learning_language` - Set your target language for learning
     - `muse_language_learning_language_level` - Set your current proficiency level (beginner, intermediate, advanced)
-    - `llm_model_name` - The name of the LLM to use, exactly the same as Ollama model name
+- `llm_backend` - The kind of LLM server: `ollama` (default), `openai_compatible` (Basalt, llama.cpp, LM Studio, vLLM or a hosted API) or `anthropic`.
+- `llm_base_url` - The server's address. Empty uses the backend's default, for Ollama `http://127.0.0.1:11434`.
+- `llm_api_key` - Only hosted APIs need one. A key entered here is moved into encrypted storage the first time it is used. Lesson prompts and your answers are sent to the server, and hosted APIs usually charge per request; `llm_daily_request_limit` caps the requests per day (0 = no limit).
+- `llm_model_name` - The name of the LLM to use, exactly as the server lists it. Empty uses the first model listed; hosted APIs need a name.
+- `llm_timeout_seconds` - The longest a response may take (default: 180). Models that reason before answering (DeepSeek-R1, Qwen3, QwQ) get at least 300. Raise it for slower hardware.
+- `llm_max_concurrent_requests` - Requests sent to the server at once (default: 1).
+- `llm_context_length`, `llm_keep_alive` - Ollama only: context size in tokens (0 = the model's default) and how long the model stays loaded, e.g. `10m`.
+- `llm_use_streaming` - Receive responses piece by piece rather than all at once.
+- `llm_stream_redundancy`, `llm_thinking_budget_chars` - Stop repetitive or stalled output early (implies streaming). The budget limits the characters a model may spend reasoning before its answer (default: 8000).
+- `llm_track_prompts_and_responses` - Write prompts and responses, including your answers, to a JSON file in `cache/llm`.
 - `text_cleaner_ruleset` - Add rules to this list to edit text before it is spoken by the application
 - `prompts_directory` - Directory containing prompts for different topics and languages. Supports:
   - System prompts in root directory
@@ -78,7 +86,7 @@ The application integrates with AI image generation software to create visual le
 - Run the test suite with `pytest`. Tests marked `network` are deselected, so a
   default run needs no internet connection and no API keys.
 - The `network` tests hit live external APIs (Gutenberg, Forvo, LibriVox,
-  Tatoeba, Wiktionary, …) and an Ollama server. They are slow, some need API
+  Tatoeba, Wiktionary, …) and an LLM server. They are slow, some need API
   keys, and they fail on the service's bad day rather than on a change of
   yours, so run them deliberately:
   ```bash

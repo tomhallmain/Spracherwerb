@@ -165,10 +165,10 @@ def temp_cache_dir():
 
 @pytest.fixture(scope="session")
 def mock_llm():
-    from extensions.llm import LLM
+    from extensions.llm_adapter import LLM
     from utils.config import config
 
-    return LLM.from_config(config, state_key="tests")
+    return LLM.from_config(config)
 
 
 @pytest.fixture(scope="session")

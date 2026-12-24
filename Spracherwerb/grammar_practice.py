@@ -27,8 +27,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 90.0
-GRADE_TIMEOUT = 45.0
 EXERCISES_PER_SESSION = 3
 EXPLANATION_MARKER = "EXPLANATION:"
 EXERCISE_MARKER_RE = re.compile(r'EXERCISE\s*\d+:', re.IGNORECASE)
@@ -106,7 +104,7 @@ class GrammarPractice(BaseLearningModule):
             )
             if vocab_hint:
                 query += f" If it fits naturally, use this word the learner already knows: {vocab_hint}."
-            turn = ask_llm(services.llm, query, system_prompt=system_prompt, timeout=LLM_TIMEOUT)
+            turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         except Exception as e:
             logger.warning(_("GrammarPractice failed to start: {0}").format(e))
             turn = None
@@ -218,7 +216,7 @@ class GrammarPractice(BaseLearningModule):
             "the first line, then one short sentence of feedback in "
             f"{Language.get_language_name(target_language)}."
         )
-        turn = ask_llm(services.llm, grading_query, timeout=GRADE_TIMEOUT)
+        turn = ask_llm(services.llm, grading_query)
         if turn is None:
             return None
         text, _context = turn

@@ -29,7 +29,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 60.0
 MAX_FOLLOW_UP_QUESTIONS = 3
 
 _TOPICS = [
@@ -99,7 +98,7 @@ class CulturalContext(BaseLearningModule):
                     f" If it fits naturally, connect the note to this word the "
                     f"learner already knows: {vocab_hint}."
                 )
-            turn = ask_llm(services.llm, query, system_prompt=self._system_prompt, timeout=LLM_TIMEOUT)
+            turn = ask_llm(services.llm, query, system_prompt=self._system_prompt)
         except Exception as e:
             logger.warning(_("CulturalContext failed to start: {0}").format(e))
             turn = None
@@ -144,7 +143,7 @@ class CulturalContext(BaseLearningModule):
         self._questions_answered += 1
         turn = ask_llm(
             services.llm, user_text, system_prompt=self._system_prompt,
-            context=self._context, timeout=LLM_TIMEOUT,
+            context=self._context,
         )
         if turn is None:
             self._active = False

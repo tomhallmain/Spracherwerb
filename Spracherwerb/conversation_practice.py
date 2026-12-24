@@ -26,7 +26,6 @@ from .llm_turn import ask_llm
 logger = logging.getLogger(__name__)
 
 MAX_TURNS = 10
-LLM_TIMEOUT = 60.0
 
 _FAREWELL_WORDS = (
     "bye", "goodbye", "quit", "stop", "end conversation",
@@ -81,7 +80,6 @@ class ConversationPractice(BaseLearningModule):
                 "Start the conversation now: greet the learner briefly and ask an "
                 "opening question to get the conversation going.",
                 system_prompt=self._system_prompt,
-                timeout=LLM_TIMEOUT,
             )
         except Exception as e:
             logger.warning(_("ConversationPractice failed to start: {0}").format(e))
@@ -117,7 +115,7 @@ class ConversationPractice(BaseLearningModule):
         self._turn_count += 1
         turn = ask_llm(
             services.llm, user_text, system_prompt=self._system_prompt,
-            context=self._context, timeout=LLM_TIMEOUT,
+            context=self._context,
         )
         if turn is None:
             self._active = False

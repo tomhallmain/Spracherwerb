@@ -66,9 +66,9 @@ def test_learning_memory_uses_isolated_cache(tmp_path):
 
 
 def test_llm_history_uses_isolated_cache(tmp_path):
-    from extensions.llm import LLM
+    from utils.llm_config import llm_settings_from_config
 
-    assert LLM().prompt_response_history_file.startswith(str(tmp_path / "cache"))
+    assert llm_settings_from_config().history_dir.startswith(str(tmp_path / "cache"))
 
 
 def test_tts_output_uses_isolated_cache(tmp_path):

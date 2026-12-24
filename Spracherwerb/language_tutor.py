@@ -1,11 +1,10 @@
 """Language tutor management for the Spracherwerb application."""
 
 from dataclasses import dataclass
-from typing import List, Dict, Optional, Tuple, Any
+from typing import List, Dict, Optional, Any
 from pathlib import Path
 import time
 
-from extensions.llm import LLMResult
 from tts.speakers import speakers
 from utils.config import config
 from utils.utils import Utils
@@ -23,7 +22,6 @@ class LanguageTutor:
     teaching_style: str
     characteristics: List[str]
     system_prompt: str
-    context: Optional[List[int]] = None
     native_language: str = "English"
     language_code: str = "en"
     last_greeting_time: Optional[float] = None
@@ -32,8 +30,6 @@ class LanguageTutor:
     is_mock: bool = False
 
     def __post_init__(self):
-        if self.context is None:
-            self.context = []
         if self.characteristics is None:
             self.characteristics = []
         if not hasattr(self, "is_mock"):
@@ -67,14 +63,6 @@ class LanguageTutor:
             else:
                 self.avatar_paths = test_paths
 
-    def update_context(self, new_context: List[int]) -> None:
-        """Update the context with a new list of integers."""
-        old_context_len = len(self.context) if self.context else 0
-        self.context = new_context
-        # Update last farewell time whenever the tutor speaks
-        self.set_last_farewell_time()
-        logger.info(f"Updated context for {self.name}: {old_context_len} -> {len(new_context)} tokens")
-
     def set_last_farewell_time(self) -> None:
         """Set the last farewell time to the current time."""
         old_time = self.last_farewell_time
@@ -83,11 +71,6 @@ class LanguageTutor:
             logger.info(f"Updated last farewell time for {self.name}: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(old_time))} -> {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(self.last_farewell_time))}")
         else:
             logger.info(f"Set initial farewell time for {self.name}: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(self.last_farewell_time))}")
-
-    def get_context(self) -> List[int]:
-        """Get the current context."""
-        logger.info(f"Retrieved context for {self.name}: {len(self.context)} tokens")
-        return self.context
 
     def get_gender(self) -> str:
         if self.gender is None or self.gender.upper() == "M":
@@ -100,19 +83,16 @@ class LanguageTutor:
     def get_avatar_paths(self) -> Optional[List[str]]:
         return self.avatar_paths if hasattr(self, "avatar_paths") else None
 
-    def update_from_dict(self, new_data: 'LanguageTutor', refresh_context=False) -> None:
+    def update_from_dict(self, new_data: 'LanguageTutor') -> None:
         """Update the tutor from a new LanguageTutor object."""
         for key, value in new_data.__dict__.items():
-            if key == "context" and not refresh_context:
-                # Context needs to be preserved
-                continue
             current_value = getattr(self, key)
             if current_value != value:
                 setattr(self, key, value)
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert the tutor to a dictionary for serialization."""
-        logger.info(f"Serializing {self.name} tutor with {len(self.context)} tokens of context")
+        logger.info(f"Serializing {self.name} tutor")
         return {
             "name": self.name,
             "voice_name": self.voice_name,
@@ -120,7 +100,6 @@ class LanguageTutor:
             "teaching_style": self.teaching_style,
             "characteristics": self.characteristics,
             "system_prompt": self.system_prompt,
-            "context": self.context,
             "native_language": self.native_language,
             "language_code": self.language_code,
             "last_greeting_time": self.last_greeting_time,
@@ -130,8 +109,7 @@ class LanguageTutor:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'LanguageTutor':
         """Create a tutor from a dictionary."""
-        context_len = len(data.get("context", []))
-        logger.info(f"Deserializing {data['name']} tutor with {context_len} tokens of context")
+        logger.info(f"Deserializing {data['name']} tutor")
         return cls(
             name=data["name"],
             voice_name=data["voice_name"],
@@ -139,7 +117,6 @@ class LanguageTutor:
             teaching_style=data["teaching_style"],
             characteristics=data["characteristics"],
             system_prompt=data["system_prompt"],
-            context=data.get("context"),
             native_language=data.get("native_language", "English"),
             language_code=data.get("language_code", "en"),
             last_greeting_time=data.get("last_greeting_time"),
@@ -183,8 +160,7 @@ class LanguageTutorManager:
                 if tutor_new.voice_name not in self.tutors:
                     self.tutors[tutor_new.voice_name] = tutor_new
                 else:
-                    self.tutors[tutor_new.voice_name].update_from_dict(
-                        tutor_new, refresh_context=config.language_tutor_refresh_context)
+                    self.tutors[tutor_new.voice_name].update_from_dict(tutor_new)
             # Remove mock tutors
             for name, tutor in self.tutors.items():
                 if tutor.is_mock:
@@ -286,23 +262,11 @@ class LanguageTutorManager:
         """Get the current tutor."""
         return self.current_tutor
 
-    def update_context(self, llm_result: Optional[LLMResult]):
-        """Update the current tutor's context with new context from LLM response."""
+    def record_speech(self) -> None:
+        """Record that the current tutor has text to speak."""
         if self.current_tutor:
-            if llm_result:
-                if llm_result.context_provided:
-                    self.current_tutor.update_context(llm_result.context)
-                else:
-                    # Update last farewell time whenever the tutor speaks
-                    self.current_tutor.set_last_farewell_time()
+            self.current_tutor.set_last_farewell_time()
 
-    def get_context_and_system_prompt(self) -> Tuple[List[int], str]:
-        """Get the current tutor's context and system prompt."""
-        try:
-            return (
-                self.current_tutor.get_context() if self.current_tutor else [],
-                self.current_tutor.system_prompt if self.current_tutor else None
-            ) 
-        except Exception as e:
-            logger.error(_("Error getting context and system prompt: {0}").format(e))
-            return ([], None) 
+    def get_system_prompt(self) -> Optional[str]:
+        """The current tutor's system prompt; None without a tutor."""
+        return self.current_tutor.system_prompt if self.current_tutor else None

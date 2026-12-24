@@ -28,8 +28,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 90.0
-FEEDBACK_TIMEOUT = 45.0
 IDIOMS_PER_SESSION = 3
 IDIOM_MARKER_RE = re.compile(r'IDIOM\s*\d+:', re.IGNORECASE)
 
@@ -81,7 +79,7 @@ class IdiomsAndExpressions(BaseLearningModule):
         try:
             system_prompt = self._build_system_prompt(services)
             query = self._build_intro_query(services)
-            turn = ask_llm(services.llm, query, system_prompt=system_prompt, timeout=LLM_TIMEOUT)
+            turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         except Exception as e:
             logger.warning(_("IdiomsAndExpressions failed to start: {0}").format(e))
             turn = None
@@ -185,7 +183,7 @@ class IdiomsAndExpressions(BaseLearningModule):
             "(1-2 sentences). Do not grade it as right or wrong -- just react "
             "naturally, and only gently note anything that reads unnaturally."
         )
-        turn = ask_llm(services.llm, query, timeout=FEEDBACK_TIMEOUT)
+        turn = ask_llm(services.llm, query)
         if turn is None:
             return None
         text, _context = turn

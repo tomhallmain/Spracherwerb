@@ -5,7 +5,8 @@ from typing import List, Optional, Dict, Any
 from dataclasses import dataclass
 from pathlib import Path
 
-from extensions.llm import LLM, LLMResult, LLMResponseException
+from extensions.llm import LLMResponseException
+from extensions.llm_adapter import LLM, LLMResult
 from extensions.gutenberg import Gutenberg, GutenbergBook
 from utils.config import config
 
@@ -87,7 +88,7 @@ class GutenbergSelector:
             learning_focus=learning_focus
         )
 
-        result = self.llm.ask(prompt)
+        result = self.llm.generate_response(prompt)
         return self._parse_json_response(result, "generate search query")
 
     def _perform_search(self, search_query: Dict[str, Any]) -> List[GutenbergBook]:
@@ -134,7 +135,7 @@ class GutenbergSelector:
             search_results=search_results_str
         )
 
-        result = self.llm.ask(prompt)
+        result = self.llm.generate_response(prompt)
         selection = self._parse_json_response(result, "select books")
 
         selected_books = []

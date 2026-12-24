@@ -4,7 +4,7 @@ import logging
 
 from extensions.gutenberg import Gutenberg
 from extensions.languagetool import LanguageTool
-from extensions.llm import LLM
+from extensions.llm_adapter import LLM
 from extensions.teikr_client import TeikrClient
 from extensions.wordreference import WordReference
 from utils.config import config

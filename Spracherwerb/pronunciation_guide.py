@@ -28,7 +28,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 45.0
 ITEMS_PER_SESSION = 5
 _REPLAY_WORDS = ("replay", "again", "repeat", "wiederholen", "encore", "otra vez", "ripeti")
 
@@ -203,7 +202,7 @@ class PronunciationGuide(BaseLearningModule):
 
     def _get_articulation_tips(self, word: str, services: ModuleServices) -> Optional[str]:
         query = f"Give concrete articulation tips for pronouncing this word or phrase: \"{word}\""
-        turn = ask_llm(services.llm, query, system_prompt=self._system_prompt, timeout=LLM_TIMEOUT)
+        turn = ask_llm(services.llm, query, system_prompt=self._system_prompt)
         if turn is None:
             return None
         text, _context = turn

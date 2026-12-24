@@ -31,8 +31,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 90.0
-GRADE_TIMEOUT = 45.0
 QUESTIONS_PER_SESSION = 3
 GUTENBERG_CANDIDATE_BOOKS = 5
 EXCERPT_TARGET_WORDS = 130
@@ -189,7 +187,7 @@ class ReadingComprehension(BaseLearningModule):
             "the first line, then one short sentence of feedback in "
             f"{Language.get_language_name(target_language)}."
         )
-        turn = ask_llm(services.llm, grading_query, timeout=GRADE_TIMEOUT)
+        turn = ask_llm(services.llm, grading_query)
         if turn is None:
             return None
         text, _context = turn
@@ -226,7 +224,7 @@ class ReadingComprehension(BaseLearningModule):
             f"phrase \"{word}\" into {Language.get_language_name(source_language)}. "
             "Reply with only the translation, nothing else."
         )
-        turn = ask_llm(services.llm, query, timeout=GRADE_TIMEOUT)
+        turn = ask_llm(services.llm, query)
         if turn is None:
             return None
         text, _context = turn
@@ -310,7 +308,7 @@ class ReadingComprehension(BaseLearningModule):
             "Write a short reading passage (5-8 sentences) about an everyday or "
             "informational topic, suitable for the learner's level."
         )
-        turn = ask_llm(services.llm, query, system_prompt=system_prompt, timeout=LLM_TIMEOUT)
+        turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         if turn is None:
             return None
         text, _context = turn
@@ -326,7 +324,7 @@ class ReadingComprehension(BaseLearningModule):
             "details, each on its own line starting with 'QUESTION 1:', "
             "'QUESTION 2:', etc. Do not include the answers."
         )
-        turn = ask_llm(services.llm, query, timeout=LLM_TIMEOUT)
+        turn = ask_llm(services.llm, query)
         if turn is None:
             return []
         text, _context = turn

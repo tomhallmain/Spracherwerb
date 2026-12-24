@@ -26,8 +26,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 60.0
-FEEDBACK_TIMEOUT = 45.0
 MAX_CORRECTIONS_SHOWN = 5
 
 META_PHRASES = {
@@ -72,7 +70,7 @@ class WritingPractice(BaseLearningModule):
             )
             if vocab_hint:
                 query += f" If it fits naturally, suggest they use this word they already know: {vocab_hint}."
-            turn = ask_llm(services.llm, query, system_prompt=system_prompt, timeout=LLM_TIMEOUT)
+            turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         except Exception as e:
             logger.warning(_("WritingPractice failed to start: {0}").format(e))
             turn = None
@@ -176,7 +174,7 @@ class WritingPractice(BaseLearningModule):
             f"Give brief, encouraging feedback in {Language.get_language_name(target_language)} "
             f"on their writing (content and clarity), in 1-3 sentences.{note}"
         )
-        turn = ask_llm(services.llm, query, timeout=FEEDBACK_TIMEOUT)
+        turn = ask_llm(services.llm, query)
         if turn is None:
             return None
         text_response, _context = turn

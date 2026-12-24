@@ -4,6 +4,7 @@ import sys
 
 from utils.utils import Utils
 from utils.logging_setup import get_logger
+from utils.translations import _
 
 logger = get_logger("config")
 
@@ -58,10 +59,32 @@ class Config:
         }
         
         # LLM and TTS configuration
-        self.llm_model_name = "deepseek-r1:14b"
+        # "ollama", "openai_compatible" (Basalt, llama.cpp, LM Studio, vLLM,
+        # hosted APIs) or "anthropic". An empty URL is the backend's default.
+        self.llm_backend = "ollama"
+        self.llm_base_url = ""
+        # Only a way in: utils/llm_secrets.py moves a key entered here into
+        # encrypted storage.
+        self.llm_api_key = ""
+        # Empty: the first model the server lists.
+        self.llm_model_name = ""
+        # Upper bound for a whole generation; models that reason first get at
+        # least 300 seconds.
+        self.llm_timeout_seconds = 180.0
+        # Requests sent to the server at once; match the server's own limit.
+        self.llm_max_concurrent_requests = 1
+        # Ollama only: context size in tokens (0 = the model's default) and how
+        # long the model stays loaded ("" = the server's default, e.g. "10m", or
+        # seconds; -1 = always).
+        self.llm_context_length = 0
+        self.llm_keep_alive = ""
+        # Requests per day to a server on another machine; 0 = no limit.
+        self.llm_daily_request_limit = 0
         self.llm_use_streaming = False
         self.llm_stream_redundancy = False
+        # Applies with llm_stream_redundancy; None: the detector's own default.
         self.llm_thinking_budget_chars = None
+        # Writes prompts and responses to a JSON file in the cache directory.
         self.llm_track_prompts_and_responses = False
         self.coqui_tts_location = os.path.join(os.path.expanduser("~"), "TTS-dev")  # Default location
         self.disable_tts = False  # Set to True to disable TTS functionality for testing
@@ -146,7 +169,11 @@ class Config:
             "source_language",
             "target_language",
             "proficiency_level",
+            "llm_backend",
+            "llm_base_url",
+            "llm_api_key",
             "llm_model_name",
+            "llm_keep_alive",
             "vocabulary_difficulty",
             "grammar_difficulty",
             "ui_language",
@@ -178,8 +205,15 @@ class Config:
             "font_size",
             "server_port",
             "llm_thinking_budget_chars",
+            "llm_max_concurrent_requests",
+            "llm_context_length",
+            "llm_daily_request_limit",
         )
-        
+
+        self.set_values(float,
+            "llm_timeout_seconds",
+        )
+
         self.set_values(list,
             "learning_focus",
             "text_cleaner_ruleset",
@@ -310,6 +344,24 @@ class Config:
                     logger.error(e)
                     logger.warning(f"Failed to set {name} from config.json file. Ensure the key is set.")
 
+
+    def save_value(self, key, value) -> bool:
+        """Set *key* here and in the config file, leaving the file's other
+        values as they are. False if the file could not be rewritten."""
+        setattr(self, key, value)
+        self.dict[key] = value
+        tmp_path = f"{self.config_path}.tmp"
+        try:
+            with open(self.config_path, "r", encoding="utf-8") as f:
+                stored = json.load(f)
+            stored[key] = value
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(stored, f, indent=4, ensure_ascii=False)
+            os.replace(tmp_path, self.config_path)
+            return True
+        except (OSError, ValueError) as e:
+            logger.error(_("Could not save {0} to the config file: {1}").format(key, e))
+            return False
 
     def get_subdirectories(self):
         subdirectories = {}

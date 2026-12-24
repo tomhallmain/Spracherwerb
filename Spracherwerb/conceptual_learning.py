@@ -35,7 +35,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 120.0
 # A second request only follows a reply that couldn't be used; an unreachable
 # LLM isn't retried, since each attempt can wait out the full timeout.
 LESSON_ATTEMPTS = 2
@@ -227,7 +226,7 @@ class ConceptualLearning(BaseLearningModule):
         system_prompt = self._build_system_prompt(services)
         lesson = None
         for _attempt in range(LESSON_ATTEMPTS):
-            turn = ask_llm(services.llm, query, system_prompt=system_prompt, timeout=LLM_TIMEOUT)
+            turn = ask_llm(services.llm, query, system_prompt=system_prompt)
             if turn is None:
                 break
             parsed = parse_concept_lesson(turn[0], rng=self._rng)

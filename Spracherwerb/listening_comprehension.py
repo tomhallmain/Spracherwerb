@@ -25,8 +25,6 @@ from .llm_turn import ask_llm
 
 logger = logging.getLogger(__name__)
 
-LLM_TIMEOUT = 90.0
-GRADE_TIMEOUT = 45.0
 QUESTION_MARKER = "QUESTION:"
 
 _REPLAY_WORDS = ("replay", "again", "repeat", "wiederholen", "encore", "otra vez", "ripeti")
@@ -168,7 +166,7 @@ class ListeningComprehension(BaseLearningModule):
             f"on a new line write exactly '{QUESTION_MARKER}' followed by one "
             "comprehension question about the passage. Do not include the answer."
         )
-        turn = ask_llm(services.llm, query, system_prompt=system_prompt, timeout=LLM_TIMEOUT)
+        turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         if turn is None:
             return None
         text, _context = turn
@@ -205,7 +203,7 @@ class ListeningComprehension(BaseLearningModule):
             "'INCORRECT' on the first line, then one short sentence of "
             f"feedback in {Language.get_language_name(target_language)}."
         )
-        turn = ask_llm(services.llm, grading_query, timeout=GRADE_TIMEOUT)
+        turn = ask_llm(services.llm, grading_query)
         if turn is None:
             return _("Could not grade your answer right now, but thanks for listening!")
         text, _context = turn
