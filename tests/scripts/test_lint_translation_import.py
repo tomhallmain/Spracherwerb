@@ -128,6 +128,81 @@ class TestMultipleSeparators:
         assert not entries[0].has_multiple_separators
 
 
+def _report(script, *lines, source_language='en'):
+    entries = script.parse_file(list(lines))
+    risky = script.find_in_file_duplicates(entries)
+    return script.build_report(entries, risky, 'de', source_language)
+
+
+class TestContentChecks:
+    def test_ibg_inside_a_word_is_not_a_typo(self, script):
+        assert "'ibg' typos" not in _report(script, 'das Schreibgerät - pen')
+        assert "typos (likely" in _report(script, 'etwas - somethibg')
+
+    def test_unavailable_text_is_flagged(self, script):
+        assert 'saved as the translation (1):' in _report(
+            script, 'zwar - Übersetzung nicht verfügbar')
+
+    def test_unpaired_brackets_are_flagged(self, script):
+        report = _report(
+            script,
+            'neigen zu - have a tendency to (toward(s), be prone to',
+            'erfahren - learn (of), be told (about, of)',
+        )
+
+        assert "Brackets that don't pair up (1):" in report
+
+    def test_labels_are_flagged_on_both_sides(self, script):
+        report = _report(
+            script,
+            'den Treueid leisten - to swear (od take) the oath',
+            'Zahnpasta f - toothpaste',
+            'voll entwickelt - full-fledged, also UK: fully fledged',
+        )
+
+        assert 'Dictionary labels left in the text (2):' in report
+        assert '[od] in: den Treueid leisten' in report
+        assert '[f] in: Zahnpasta f' in report
+
+    def test_target_pieces_are_flagged_but_prefixes_are_not(self, script):
+        report = _report(
+            script,
+            'umgeben, -ringen - surround',
+            'das Aktenzeichen, Akten- - reference number',
+        )
+
+        assert 'broken-off pieces (1):' in report
+        assert '[-ringen] in: umgeben, -ringen' in report
+
+    def test_source_fragments_are_flagged(self, script):
+        report = _report(
+            script, 'der Glanz - shine, -er, on', 'zu - to', 'kriegen - catch, get')
+
+        assert 'look like fragments (1):' in report
+        assert '[-er | on] in: der Glanz' in report
+
+    def test_source_fragments_need_a_word_list_for_the_language(self, script):
+        assert 'look like fragments' not in _report(
+            script, 'der Glanz - shine, on', source_language='fr')
+
+    def test_a_merged_duplicate_is_reported_at_its_own_line(self, script):
+        report = _report(script, 'die Hoffnung - hope', 'die Hoffnung - expectation, for')
+
+        assert '    2: [for] in: die Hoffnung - expectation, for' in report
+        assert '    1: [for]' not in report
+
+    def test_article_variants_are_grouped(self, script):
+        report = _report(
+            script,
+            'Sehne - tendon', 'die Sehne - sinew',
+            'der See - lake', 'die See - sea',
+            'stimmt - correct', 'das stimmt - that’s right',
+        )
+
+        assert 'with and without an article (1 groups):' in report
+        assert '    1: Sehne - tendon\n      2: die Sehne - sinew' in report
+
+
 class TestConsolidatedLint:
     def test_merges_a_duplicate_from_another_file(self, script, import_files):
         entries = script.parse_files(list(import_files))

@@ -28,6 +28,13 @@ everything that needs a human/LLM look before import:
 - occurrences of "ibg", a common mobile-keyboard mistype of the "-ing"
   ending (n and b sit next to each other on a phone keyboard), e.g.
   "somethibg" for "something"
+- dictionary text saved as the translation ("Übersetzung nicht verfügbar")
+- pieces broken off a dictionary entry: English glosses that are only "on" or
+  "-er", target forms that are only "-ringen" or "r"
+- dictionary labels left in the text ("(od take)", "orders pl", "Zahnpasta f")
+- brackets that don't pair up
+- the same target both with and without an article, which the importer keeps
+  as separate entries
 - duplicate targets within the file, via the project's own
   ``merge_rows_by_target`` -- this script does not reimplement dedup, but it
   does refuse to hand a merge to it when that would be unsafe (see below)
@@ -75,6 +82,68 @@ _TARGET_MARKERS_BY_LANGUAGE = {
     'de': re.compile(r'[äöüßÄÖÜ]|(?:\b(?:und|oder|kleiner|größer|für|kein|nicht)\b)'),
 }
 
+# Text a dictionary page shows where it has no translation.
+_UNAVAILABLE_TEXTS = frozenset({'übersetzung nicht verfügbar'})
+
+# Glosses that are only a function word, by source language. They are pieces of
+# a longer phrase ("effect, on" from "effect on"), and each would become an
+# accepted quiz answer. Words that also translate an entry by themselves
+# ("get", "down", "towards") are left out. Languages without an entry skip the
+# check.
+_FRAGMENT_GLOSSES_BY_LANGUAGE = {
+    'en': frozenset({
+        'a', 'about', 'at', 'be', 'by', 'for', 'from', 'in', 'of', 'on',
+        'out', 's', 'sb', 'sth', 'the', 'to', 'with',
+    }),
+}
+_SOURCE_SUFFIX_RE = re.compile(r'-\w{1,4}')
+
+# "einkreisen, -schließen": the second form lost its stem. The reverse,
+# "Akten-", is a regular way to write a prefix and is not flagged.
+_TARGET_SUFFIX_RE = re.compile(r'-\w+')
+
+# WordReference labels, by target language. "US" and "UK" are left out: they
+# also occur as words and in "also UK: ...".
+_SOURCE_LABELS_BY_LANGUAGE = {
+    'de': re.compile(r'\b(?:od|umg|akk)\b|\(attr\)|(?<=\w )(?:pl|sg|Br)(?=,|$)'),
+}
+_TARGET_LABELS_BY_LANGUAGE = {
+    'de': re.compile(r'(?<=\w )(?:[mfn]|pl)(?=,|$)'),
+}
+
+_IBG_TYPO_RE = re.compile(r'\w+ibgs?\b', re.IGNORECASE)
+
+
+def _split_parts(text):
+    """Split on commas outside brackets."""
+    parts = []
+    current = []
+    depth = 0
+    for ch in text:
+        if ch in '([':
+            depth += 1
+        elif ch in ')]':
+            depth = max(0, depth - 1)
+        if ch == ',' and depth == 0:
+            parts.append(''.join(current))
+            current = []
+        else:
+            current.append(ch)
+    parts.append(''.join(current))
+    return [part.strip() for part in parts if part.strip()]
+
+
+def _brackets_pair_up(text):
+    openers = {')': '(', ']': '['}
+    stack = []
+    for ch in text:
+        if ch in '([':
+            stack.append(ch)
+        elif ch in openers and (not stack or stack.pop() != openers[ch]):
+            return False
+    return not stack
+
+
 # A comma-separated word/phrase list is safe for merge_source_texts() to
 # split on every comma. Anything ``translation_import.looks_like_prose`` flags
 # is a sign that at least one comma in the text is doing something else, and
@@ -97,6 +166,7 @@ class Entry:
         self.source_file = source_file
         self.target = None
         self.source = None
+        self.original_source = None  # source before duplicates are merged into it
         self.dropped_as_duplicate_of = None  # the Entry it merged into
 
     @property
@@ -132,7 +202,48 @@ class Entry:
 
     @property
     def has_ibg_typo(self):
-        return 'ibg' in self.raw_line.lower()
+        return bool(_IBG_TYPO_RE.search(self.raw_line))
+
+    @property
+    def is_checkable(self):
+        """Parsed into the two sides its author meant."""
+        return self.parsed and not self.has_multiple_separators
+
+    @property
+    def has_unavailable_text(self):
+        return any(part.casefold() in _UNAVAILABLE_TEXTS
+                   for part in _split_parts(self.original_source))
+
+    @property
+    def has_unpaired_brackets(self):
+        return not (_brackets_pair_up(self.target)
+                    and _brackets_pair_up(self.original_source))
+
+    def source_fragments(self, fragment_words):
+        """Glosses that are only a function word or a suffix.
+
+        A lone gloss is not a fragment: "to" can be the whole translation.
+        """
+        parts = _split_parts(self.original_source)
+        if len(parts) < 2 or fragment_words is None:
+            return []
+        return [part for part in parts
+                if part.strip('()[] ').casefold() in fragment_words
+                or _SOURCE_SUFFIX_RE.fullmatch(part)]
+
+    def target_fragments(self):
+        """Target forms that are only a suffix or a single lowercase letter."""
+        parts = _split_parts(self.target)
+        if len(parts) < 2:
+            return []
+        return [part for part in parts
+                if _TARGET_SUFFIX_RE.fullmatch(part)
+                or (len(part) == 1 and part.isalpha() and part.islower())]
+
+    def labels(self, source_re, target_re):
+        """Dictionary labels left on either side."""
+        found = source_re.findall(self.original_source) if source_re else []
+        return found + (target_re.findall(self.target) if target_re else [])
 
     def looks_untranslated(self, marker_re):
         if not self.parsed or marker_re is None:
@@ -148,6 +259,7 @@ def parse_file(lines, source_file=None):
         split = translation_import.split_translation_line(raw_line)
         if split is not None:
             entry.target, entry.source = split
+            entry.original_source = entry.source
         entries.append(entry)
     return entries
 
@@ -218,6 +330,30 @@ def find_in_file_duplicates(entries):
     return risky_groups
 
 
+def find_article_variants(entries, target_language):
+    """Groups of entries whose targets differ only by having an article or not.
+
+    Two different articles are not a match by themselves, since they can mark
+    different words ("der See" / "die See"). For German the rest has to start
+    with a capital, so "das stimmt" is not matched with "stimmt".
+    """
+    groups = {}
+    for entry in entries:
+        if not entry.is_checkable or entry.dropped_as_duplicate_of:
+            continue
+        article, remainder = translation_import.extract_target_article(
+            entry.target, target_language)
+        if (translation_import.primary_language_tag(target_language) == 'de'
+                and not remainder[:1].isupper()):
+            continue
+        groups.setdefault(remainder, []).append((bool(article), entry))
+    return [
+        [entry for _has_article, entry in group]
+        for group in groups.values()
+        if len({has_article for has_article, _entry in group}) == 2
+    ]
+
+
 def _append_section(lines, header, items, render_item, subtext=None):
     """Append a header + itemized list, but only when there's something to show."""
     if not items:
@@ -230,9 +366,13 @@ def _append_section(lines, header, items, render_item, subtext=None):
     lines.append("")
 
 
-def build_report(entries, risky_groups, target_language):
-    marker_re = _TARGET_MARKERS_BY_LANGUAGE.get(
-        translation_import.primary_language_tag(target_language))
+def build_report(entries, risky_groups, target_language, source_language=None):
+    target_tag = translation_import.primary_language_tag(target_language)
+    marker_re = _TARGET_MARKERS_BY_LANGUAGE.get(target_tag)
+    source_label_re = _SOURCE_LABELS_BY_LANGUAGE.get(target_tag)
+    target_label_re = _TARGET_LABELS_BY_LANGUAGE.get(target_tag)
+    fragment_words = _FRAGMENT_GLOSSES_BY_LANGUAGE.get(
+        translation_import.primary_language_tag(source_language))
     unparseable = [
         e for e in entries
         if not e.parsed and not e.is_blank and not e.has_placeholder
@@ -246,6 +386,25 @@ def build_report(entries, risky_groups, target_language):
     ]
     ibg_typos = [e for e in entries if e.has_ibg_typo]
     duplicates = [e for e in entries if e.dropped_as_duplicate_of]
+
+    # Duplicates are included here, each judged on its own line's text, so the
+    # report points at the file and line to fix.
+    checkable = [e for e in entries if e.is_checkable]
+    unavailable = [e for e in checkable if e.has_unavailable_text]
+    unpaired_brackets = [e for e in checkable if e.has_unpaired_brackets]
+    labelled = [(e, found) for e in checkable
+                if (found := e.labels(source_label_re, target_label_re))]
+    target_fragments = [(e, found) for e in checkable if (found := e.target_fragments())]
+    source_fragments = [(e, found) for e in checkable
+                        if (found := e.source_fragments(fragment_words))]
+    article_variants = find_article_variants(entries, target_language)
+
+    def render_entry(e):
+        return f"    {e.location}: {e.target} - {e.original_source}"
+
+    def render_found(item):
+        e, found = item
+        return f"    {e.location}: [{' | '.join(found)}] in: {e.target} - {e.original_source}"
 
     lines = []
     lines.append(f"Parsed {len(entries)} lines.")
@@ -299,6 +458,55 @@ def build_report(entries, risky_groups, target_language):
         f"'ibg' typos (likely mistyped \"-ing\", n/b are keyboard neighbors) ({len(ibg_typos)}):",
         ibg_typos,
         lambda e: f"    {e.location}: {e.raw_line}",
+    )
+
+    _append_section(
+        lines,
+        f"Dictionary's \"no translation\" text saved as the translation ({len(unavailable)}):",
+        unavailable,
+        render_entry,
+    )
+
+    _append_section(
+        lines,
+        f"Brackets that don't pair up ({len(unpaired_brackets)}):",
+        unpaired_brackets,
+        render_entry,
+    )
+
+    _append_section(
+        lines,
+        f"Dictionary labels left in the text ({len(labelled)}):",
+        labelled,
+        render_found,
+        subtext="  e.g. 'od' (or), 'pl', 'umg', or a gender letter after a noun.",
+    )
+
+    _append_section(
+        lines,
+        f"Target side has broken-off pieces ({len(target_fragments)}):",
+        target_fragments,
+        render_found,
+    )
+
+    _append_section(
+        lines,
+        f"Source side has glosses that look like fragments ({len(source_fragments)}):",
+        source_fragments,
+        render_found,
+        subtext=(
+            "  each gloss becomes an accepted quiz answer. Delete it or rejoin it "
+            "to its phrase, unless it is a real translation of the target."
+        ),
+    )
+
+    _append_section(
+        lines,
+        f"Same target with and without an article ({len(article_variants)} groups):",
+        article_variants,
+        lambda group: "    " + "\n      ".join(
+            f"{e.location}: {e.target} - {e.original_source}" for e in group),
+        subtext="  the importer keeps these as separate entries.",
     )
 
     _append_section(
@@ -369,6 +577,12 @@ def main():
              "from the app config)",
     )
     parser.add_argument(
+        '--source-language',
+        default=translation_import.primary_language_tag(config.source_language),
+        help="language of the right-hand (source) side (default: source_language "
+             "from the app config)",
+    )
+    parser.add_argument(
         '--write-normalized', type=Path, default=None,
         help="write a normalized copy (canonical spacing, in-file duplicates merged) to this path",
     )
@@ -387,7 +601,8 @@ def main():
     entries = parse_files(args.inputs)
     risky_groups = find_in_file_duplicates(entries)
 
-    report = build_report(entries, risky_groups, args.target_language)
+    report = build_report(
+        entries, risky_groups, args.target_language, args.source_language)
     print(report)
     if args.report_out:
         args.report_out.write_text(report + '\n', encoding='utf-8')

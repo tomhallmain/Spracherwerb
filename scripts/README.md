@@ -37,18 +37,22 @@ The paths below are placeholders for those files.
 
 ### 1. Fill in the missing translations
 
-Run the fetch script on each file with `***` entries:
+Run the fetch script once for each file with `***` entries. The
+complete-entries file isn't needed until step 2:
 
 ```bash
-python scripts/fetch_wordreference_translations.py \
-    path/to/missing_source.md --known-targets path/to/complete.md
-
-python scripts/fetch_wordreference_translations.py \
-    path/to/missing_target.md --known-targets path/to/complete.md
+python scripts/fetch_wordreference_translations.py path/to/missing_source.md
+python scripts/fetch_wordreference_translations.py path/to/missing_target.md
 ```
 
-- It writes `<input name>.resolved.md` next to the input (change this with
-  `--output`). The input file is not modified.
+Each run writes its results to a new file next to the input, here
+`missing_source.resolved.md` and `missing_target.resolved.md` (change the
+path with `--output`). The input file is not modified. Any `***` the script
+couldn't fill is in the `.resolved.md` file, so that is the file to finish by
+hand and to pass to step 2.
+
+How it works:
+
 - A row with `***` on the right is looked up target→source and gets the
   source-language glosses. A row with `***` on the left is looked up
   source→target and gets every target-language form the page lists. Forms
@@ -62,8 +66,6 @@ python scripts/fetch_wordreference_translations.py \
   come out without an article. Check nouns in the output.
 - Each resolved entry is followed by related phrases from the same
   WordReference page, so the output has more lines than the input.
-  `--known-targets` skips harvested phrases whose target is already in the
-  listed files.
 - The script waits `--delay` seconds (default 5) after each live request, so
   a file with a thousand or more entries takes well over an hour. Use
   `--limit N` to do part of it at a time. Re-running with the same arguments
@@ -84,6 +86,24 @@ python scripts/fetch_wordreference_translations.py \
   contains target-language letters (e.g. `*** - Gießerei` for German), which
   are not looked up. That last check exists only for target languages listed
   in the script.
+
+#### Optional: skip phrases you already have
+
+`--known-targets` takes one or more files that are only read, never filled in
+or changed:
+
+```bash
+python scripts/fetch_wordreference_translations.py path/to/missing_source.md \
+    --known-targets path/to/complete.md
+```
+
+A related phrase whose target is already in one of those files is left out of
+the output. This makes the output shorter, but any new translations
+WordReference had for that phrase are lost. Without the option, step 2 merges
+the duplicates it safely can and lists the rest. The option has no effect on
+which `***` entries are looked up or how they are filled.
+
+#### Finish the remaining entries
 
 Fix the remaining `***` entries by hand in the `.resolved.md` file. Fixing a
 misspelled word in the input and re-running also works. An entry fixed by hand
@@ -123,6 +143,18 @@ The report lists:
   skipped.
 - **`ibg` typos**: "-ing" mistyped on a phone keyboard, for an English
   source side.
+- **"No translation" text saved as the translation**: WordReference's
+  `Übersetzung nicht verfügbar` in place of a gloss.
+- **Brackets that don't pair up**, on either side.
+- **Dictionary labels left in the text**: `(od take)`, `backed-up orders pl`,
+  `Zahnpasta f`. German targets only.
+- **Broken-off pieces on the target side**: `-ringen` or a single letter such
+  as `r` among several forms.
+- **Source glosses that look like fragments**: `on`, `of`, `s`, `-er` among
+  other glosses. Each would become an accepted quiz answer. Some can be real
+  translations of a preposition, so review them. English source side only.
+- **Same target with and without an article**: `Sehne` / `die Sehne`, which
+  the importer keeps as separate entries.
 - **In-file duplicate targets merged**: shown for information. The importer
   merges these the same way.
 - **Duplicate targets NOT merged**: the source side of one of the duplicates
@@ -145,14 +177,11 @@ can't see:
   each side against.
 - **Wrong articles**, e.g. `der Beamter` for `der Beamte`.
 - **Glosses that don't fit**, e.g. a verb carrying the noun's translations.
-- **Fragments left over from WordReference's older editions:**
-  - English glosses that are only `on`, `of`, `s` or `-er`, each of which
-    becomes a separately accepted quiz answer;
+- **Fragments the lint doesn't recognize**, left over from WordReference's
+  older editions:
+  - English pieces that are ordinary words, such as `get` or `down`;
   - German lists broken into pieces like `ung` or `auf`;
   - `(: x)` alternatives, which would display literally.
-- **Near-duplicates that differ only by article** (`die Zacke` / `Zacke`).
-  The importer treats the article as part of the entry, so these become
-  separate entries.
 
 Fix what you find in a copy of the normalized file. If you change it a lot,
 lint the copy again.
