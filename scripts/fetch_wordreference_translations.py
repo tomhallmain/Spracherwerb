@@ -60,7 +60,8 @@ import time
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(REPO_ROOT), str(REPO_ROOT / "src")]
 
 from extensions.wordreference import WordReference, WordReferenceError, WordReferenceResult  # noqa: E402
 from Spracherwerb.vocabulary import translation_import  # noqa: E402

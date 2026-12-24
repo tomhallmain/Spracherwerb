@@ -1,4 +1,4 @@
-"""Tests for Spracherwerb/llm/llm_config.py, with a stand-in config object."""
+"""Tests for src/Spracherwerb/llm/llm_config.py, with a stand-in config object."""
 
 from types import SimpleNamespace
 

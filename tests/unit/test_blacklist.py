@@ -1,4 +1,4 @@
-"""Spracherwerb/blacklist.py: matching, storage, import and export. The words
+"""src/Spracherwerb/blacklist.py: matching, storage, import and export. The words
 are made up, so no test depends on what the shipped default contains."""
 
 import json

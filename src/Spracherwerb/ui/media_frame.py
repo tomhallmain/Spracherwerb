@@ -53,7 +53,7 @@ except ImportError:
 # Every exception is caught, not just ImportError: python-vlc raises OSError
 # when it cannot find libvlc, which is exactly the missing-runtime case this
 # guard exists for. Letting it escape would take the whole ui package down at
-# import, since Spracherwerb/ui/__init__.py imports this module.
+# import, since src/Spracherwerb/ui/__init__.py imports this module.
 try:
     from lib.vlc_plugin_cache import ensure_vlc_plugin_cache_if_stale
 

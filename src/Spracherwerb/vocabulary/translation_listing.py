@@ -1,8 +1,8 @@
 """Pure helpers for the translations window's search and pagination.
 
-Kept free of any Qt dependency (unlike ``Spracherwerb/ui/translations_window.py``, which
+Kept free of any Qt dependency (unlike ``src/Spracherwerb/ui/translations_window.py``, which
 imports PySide6 at module scope) so this logic can be unit tested without a
-QApplication. ``Spracherwerb/ui/translations_window.py`` is the only caller.
+QApplication. ``src/Spracherwerb/ui/translations_window.py`` is the only caller.
 """
 
 from Spracherwerb.vocabulary.translation_import import coerce_str, format_target_for_display

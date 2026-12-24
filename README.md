@@ -22,7 +22,7 @@ Your files are kept outside this directory, in `%APPDATA%\spracherwerb` on Windo
 - `cache/` - the encrypted application cache (which holds your blacklist), downloaded dictionary and book data, generated images and speech
 - `logs/`
 
-Saved translations are in the per-user cache directory of your operating system, with an optional copy in `backup_dir`. Files that earlier versions kept in this directory are moved when the application starts; a file already present in the new location is never overwritten, and the log names each one that was left. If there is no `config.json`, the settings of `Spracherwerb/data/config_example.json` apply until you save your own. Set `SPRACHERWERB_APP_DATA_DIR` to use another location; existing files are not moved while it is set.
+Saved translations are in the per-user cache directory of your operating system, with an optional copy in `backup_dir`. Files that earlier versions kept in this directory are moved when the application starts; a file already present in the new location is never overwritten, and the log names each one that was left. If there is no `config.json`, the settings of `src/Spracherwerb/data/config_example.json` apply until you save your own. Set `SPRACHERWERB_APP_DATA_DIR` to use another location; existing files are not moved while it is set.
 
 - Set `LANGUAGE` environment variable to your target language code. If not supported, the language will default to English.
     - NOTE: Currently, Coqui-TTS has limited support for non-Roman characters. Support for additional writing systems will be added as better open-source TTS solutions become available.
@@ -40,7 +40,7 @@ Saved translations are in the per-user cache directory of your operating system,
 - `llm_stream_redundancy`, `llm_thinking_budget_chars` - Stop repetitive or stalled output early (implies streaming). The budget limits the characters a model may spend reasoning before its answer (default: 8000).
 - `llm_track_prompts_and_responses` - Write prompts and responses, including your answers, to a JSON file in `cache/llm` of the application data directory.
 - `text_cleaner_ruleset` - Add rules to this list to edit text before it is spoken by the application
-- `prompts_directory` - Your own directory of prompts for different topics and languages. Empty uses the ones shipped in `Spracherwerb/data/prompts`. Supports:
+- `prompts_directory` - Your own directory of prompts for different topics and languages. Empty uses the ones shipped in `src/Spracherwerb/data/prompts`. Supports:
   - System prompts in root directory
   - Language-specific prompts in subdirectories (e.g., 'en/', 'de/')
   - Automatic translation fallback when language-specific prompts aren't available
@@ -115,7 +115,7 @@ The application integrates with AI image generation software to create visual le
 
 ## Learning Activities
 
-The application offers various learning activities through the prompts in `Spracherwerb/data/prompts/activities`:
+The application offers various learning activities through the prompts in `src/Spracherwerb/data/prompts/activities`:
 
 - `vocabulary_builder` - Focused vocabulary learning with context, usage examples, and AI-generated images
 - `grammar_practice` - Interactive grammar exercises with explanations

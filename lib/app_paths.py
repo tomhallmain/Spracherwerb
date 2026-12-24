@@ -24,7 +24,7 @@ APP_DIR_NAME = "spracherwerb"
 RESOURCE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Where user files are looked for when moving them.
 REPO_ROOT = RESOURCE_ROOT
-_PACKAGE_DIR = os.path.join(RESOURCE_ROOT, "Spracherwerb")
+_PACKAGE_DIR = os.path.join(RESOURCE_ROOT, "src", "Spracherwerb")
 
 APP_DATA_DIR_ENV = "SPRACHERWERB_APP_DATA_DIR"
 CONFIGS_DIR_ENV = "SPRACHERWERB_CONFIGS_DIR"

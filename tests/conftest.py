@@ -17,11 +17,12 @@ from pathlib import Path
 import pytest
 
 # ---------------------------------------------------------------------------
-# Project root on sys.path (see also pythonpath / importmode in pytest.ini)
+# Project root and src on sys.path (see also pythonpath / importmode in pytest.ini)
 # ---------------------------------------------------------------------------
 _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if _project_root not in sys.path:
-    sys.path.insert(0, _project_root)
+for _path in (os.path.join(_project_root, "src"), _project_root):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 # ---------------------------------------------------------------------------
 # Bootstrap temp cache/config before any app singleton import
@@ -34,7 +35,7 @@ _bootstrap_mod = importlib.util.module_from_spec(_bootstrap_spec)
 _bootstrap_spec.loader.exec_module(_bootstrap_mod)
 _bootstrap_mod.apply()
 
-_shipped_data = os.path.join(_project_root, "Spracherwerb", "data")
+_shipped_data = os.path.join(_project_root, "src", "Spracherwerb", "data")
 _default_blacklist_src = os.path.join(_shipped_data, "blacklist_default.enc")
 _config_example_src = os.path.join(_shipped_data, "config_example.json")
 

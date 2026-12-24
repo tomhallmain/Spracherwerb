@@ -10,7 +10,7 @@ Plain-text imports (``.txt``, one entry per line) go through
 ``split_translation_line`` can't parse -- no dash, a multi-line dictionary
 paste split across several dash-less lines, etc. Those lines simply never
 reach the app's duplicate/merge handling (``merge_rows_by_target`` /
-``index_existing_by_target`` in ``Spracherwerb/vocabulary/translation_import.py``), so they are
+``index_existing_by_target`` in ``src/Spracherwerb/vocabulary/translation_import.py``), so they are
 lost with no warning in the "Import Complete" summary.
 
 This script re-parses a file with the same helpers the app uses, so its
@@ -68,7 +68,8 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(REPO_ROOT), str(REPO_ROOT / "src")]
 
 from Spracherwerb.vocabulary import translation_import  # noqa: E402
 from Spracherwerb.config import config  # noqa: E402

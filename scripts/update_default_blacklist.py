@@ -12,7 +12,8 @@ import shutil
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(REPO_ROOT), str(REPO_ROOT / "src")]
 
 from Spracherwerb import blacklist as blacklist_module  # noqa: E402
 from Spracherwerb.blacklist import Blacklist  # noqa: E402

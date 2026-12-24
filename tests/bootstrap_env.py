@@ -100,7 +100,7 @@ def _real_user_files() -> "dict[str, tuple]":
     root = Path(__file__).resolve().parent.parent
     files = [*root.glob("app_info_cache.*"), root / "learning_memory"]
     folders = [root / "configs", root / "library_data" / "data", root / "cache",
-               root / "Spracherwerb" / "data",
+               root / "src" / "Spracherwerb" / "data",
                root / "tts_output", *_real_user_dirs]
     for folder in folders:
         files += folder.rglob("*")
@@ -153,7 +153,7 @@ def apply() -> None:
     _real_files_before = _real_user_files()
 
     project_root = Path(__file__).resolve().parent.parent
-    config_example = project_root / "Spracherwerb" / "data" / "config_example.json"
+    config_example = project_root / "src" / "Spracherwerb" / "data" / "config_example.json"
 
     _cleanup_tmp = tempfile.mkdtemp(prefix="spracherwerb_tests_")
     os.environ["SPRACHERWERB_APP_DATA_DIR"] = os.path.join(_cleanup_tmp, "app_data")

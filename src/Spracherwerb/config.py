@@ -65,7 +65,7 @@ class Config:
         # hosted APIs) or "anthropic". An empty URL is the backend's default.
         self.llm_backend = "ollama"
         self.llm_base_url = ""
-        # Only a way in: Spracherwerb/llm/llm_secrets.py moves a key entered here into
+        # Only a way in: src/Spracherwerb/llm/llm_secrets.py moves a key entered here into
         # encrypted storage.
         self.llm_api_key = ""
         # Empty: the first model the server lists.

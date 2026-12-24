@@ -1,4 +1,4 @@
-"""Tests for Spracherwerb/llm/llm_adapter.py, against a scripted fake backend."""
+"""Tests for src/Spracherwerb/llm/llm_adapter.py, against a scripted fake backend."""
 
 from types import SimpleNamespace
 

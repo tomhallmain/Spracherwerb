@@ -174,7 +174,7 @@ read through the normalized file (or have an LLM review it) for what the lint
 can't see:
 
 - **Spelling** on both sides. `dictionary_de.txt` and `dictionary_en.txt`
-  in `Spracherwerb/data/dictionaries/` are word lists (UTF-8, one word per
+  in `src/Spracherwerb/data/dictionaries/` are word lists (UTF-8, one word per
   line) to check each side against.
 - **Wrong articles**, e.g. `der Beamter` for `der Beamte`.
 - **Glosses that don't fit**, e.g. a verb carrying the noun's translations.

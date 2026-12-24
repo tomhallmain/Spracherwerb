@@ -1,4 +1,4 @@
-"""Tests for Spracherwerb/llm/llm_secrets.py, with a dict in place of the encrypted
+"""Tests for src/Spracherwerb/llm/llm_secrets.py, with a dict in place of the encrypted
 store. The config file is the per-test copy."""
 
 import json
