@@ -242,11 +242,13 @@ class MediaGenerationService:
         Front-loading a lesson plan: the pictures for its later items are drawn
         while the learner works through the earlier ones.
         """
-        return [
+        job_ids = [
             self.request(slug, prompt, cache_dir=cache_dir, group=group,
                          priority=MediaPriority.AHEAD)
             for slug, prompt in items
         ]
+        logger.debug(f"Pictures requested ahead for {group}: {len(job_ids)}")
+        return job_ids
 
     def cancel_group(self, group: str) -> None:
         """Drop queued work for *group*.
@@ -274,6 +276,8 @@ class MediaGenerationService:
                 # cancelled rather than handed to a listener that moved on.
                 self._running_job.cancelled = True
             self._wake.notify_all()
+        if dropped:
+            logger.debug(f"Queued pictures cancelled: {len(dropped)}")
         # Emitted outside the lock: a listener that calls back in would
         # otherwise deadlock on a non-reentrant lock.
         for job in dropped:
@@ -345,11 +349,14 @@ class MediaGenerationService:
             job.job_id, job.slug, MediaState.RUNNING, group=job.group,
             priority=job.priority))
         job.cache_dir.mkdir(parents=True, exist_ok=True)
+        started = time.monotonic()
         path = self._teikr_client.generate_image(
             positive_prompt=job.prompt,
             target_dir=str(job.cache_dir),
             filename=job.slug,
         )
+        logger.info(f"Picture for {job.slug} {'generated' if path else 'not generated'} "
+                    f"after {time.monotonic() - started:.1f}s")
         if job.cancelled:
             self._emit(MediaEvent(
                 job.job_id, job.slug, MediaState.CANCELLED, group=job.group,

@@ -136,7 +136,7 @@ class LanguageTutorManager:
     def _load_tutors(self):
         """Load tutors from the config JSON file."""
         try:
-            print(f"Loading tutors from config, count = {len(config.language_tutors)}")
+            logger.debug(f"Loading tutors from config, count = {len(config.language_tutors)}")
             for tutor_data in config.language_tutors:
                 tutor = LanguageTutor.from_dict(tutor_data)
                 if tutor.voice_name not in self.tutors:

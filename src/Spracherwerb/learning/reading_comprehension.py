@@ -14,13 +14,13 @@ the learner's level beyond the proficiency instruction given to the LLM.
 
 from __future__ import annotations
 
-import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from Spracherwerb.blacklist import Blacklist
 from Spracherwerb.vocabulary import translation_import
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -30,7 +30,7 @@ from .base_learning_module import BaseLearningModule
 from .bilingual_phrasing import bilingual_phrase
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 QUESTIONS_PER_SESSION = 3
 GUTENBERG_CANDIDATE_BOOKS = 5
@@ -274,7 +274,10 @@ class ReadingComprehension(BaseLearningModule):
                 continue
             excerpt = self._extract_excerpt(text)
             if excerpt and Blacklist.accepts(excerpt, _("Gutenberg book {0}").format(book.id)):
+                logger.info(f"Reading passage taken from Gutenberg book {book.id}")
                 return excerpt, f"gutenberg:{book.id}"
+        logger.info(_("No usable Gutenberg excerpt (books tried: {0}); the LLM writes the passage.").format(
+            len(books)))
         return None
 
     def _extract_excerpt(self, text: Optional[str]) -> Optional[str]:
@@ -303,7 +306,7 @@ class ReadingComprehension(BaseLearningModule):
                 f"at a {proficiency} proficiency level."
             )
         except Exception as e:
-            logger.warning(_("ReadingComprehension failed to load its activity prompt: {0}").format(e))
+            logger.warning(_("ReadingComprehension failed to load its activity prompt: {0}").format(e), exc_info=True)
             return None
         query = (
             "Write a short reading passage (5-8 sentences) about an everyday or "

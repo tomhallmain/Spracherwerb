@@ -1,13 +1,13 @@
 from typing import Optional, Dict, Any, Callable
 import time
-import logging
 
 from .session_config import SessionConfig
 from .learning_engine import LearningEngine
 from .session_context import SessionContext, UserAction
+from lib.logging_setup import get_logger
 from lib.translations import _
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LearningSession:
@@ -51,7 +51,7 @@ class LearningSession:
             logger.info("Started new learning session")
             
         except Exception as e:
-            logger.error(_("Failed to start learning session: {0}").format(str(e)))
+            logger.exception(_("Failed to start learning session: {0}").format(str(e)))
             if self.callbacks.get('error_occurred'):
                 self.callbacks['error_occurred'](str(e))
             raise
@@ -70,7 +70,7 @@ class LearningSession:
             return result
             
         except Exception as e:
-            logger.error(_("Failed to start activity {0}: {1}").format(activity_type, str(e)))
+            logger.exception(_("Failed to start activity {0}: {1}").format(activity_type, str(e)))
             if self.callbacks.get('error_occurred'):
                 self.callbacks['error_occurred'](str(e))
             raise
@@ -89,7 +89,7 @@ class LearningSession:
             return result
             
         except Exception as e:
-            logger.error(_("Failed to process user response: {0}").format(str(e)))
+            logger.exception(_("Failed to process user response: {0}").format(str(e)))
             if self.callbacks.get('error_occurred'):
                 self.callbacks['error_occurred'](str(e))
             raise
@@ -108,7 +108,7 @@ class LearningSession:
             return media_path
             
         except Exception as e:
-            logger.error(_("Failed to generate media: {0}").format(str(e)))
+            logger.exception(_("Failed to generate media: {0}").format(str(e)))
             if self.callbacks.get('error_occurred'):
                 self.callbacks['error_occurred'](str(e))
             return None
@@ -127,7 +127,7 @@ class LearningSession:
             return results
             
         except Exception as e:
-            logger.error(_("Failed to complete activity: {0}").format(str(e)))
+            logger.exception(_("Failed to complete activity: {0}").format(str(e)))
             if self.callbacks.get('error_occurred'):
                 self.callbacks['error_occurred'](str(e))
             raise
@@ -142,7 +142,7 @@ class LearningSession:
             self.state.update_action(action)
                 
         except Exception as e:
-            logger.error(_("Failed to handle user action {0}: {1}").format(action, str(e)))
+            logger.exception(_("Failed to handle user action {0}: {1}").format(action, str(e)))
             if self.callbacks.get('error_occurred'):
                 self.callbacks['error_occurred'](str(e))
             raise

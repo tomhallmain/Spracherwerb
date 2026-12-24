@@ -26,6 +26,9 @@ from lib.translations import _
 
 logger = get_logger(__name__)
 
+#: Chunk errors logged one by one for each text; the summary counts the rest.
+MAX_LOGGED_CHUNK_ERRORS = 3
+
 @dataclass
 class TTSConfig:
     """Configuration for TextToSpeechRunner and related classes."""
@@ -78,19 +81,25 @@ class TTSSpeakInvocation:
             str: The full processed text
         """
         full_text = ""
+        started = time.monotonic()
         for chunk in chunks:
             # Check for skip before processing each chunk
             if self.config.run_context and self.config.run_context.should_skip():
                 logger.info("Skipping remaining TTS chunks due to skip request")
                 break
                 
-            logger.info("-------------------\n" + chunk)
             if full_text:
                 full_text += "\n\n"
             full_text += chunk
             self.increment_chunks()
             self.speak_callback(chunk, self)
             
+        logger.info(f"Speech chunks generated [{self.config.provider.value}]: "
+                    f"{self.total_chunks - self.error_count} of {self.total_chunks} "
+                    f"in {time.monotonic() - started:.1f}s")
+        if self.error_count > MAX_LOGGED_CHUNK_ERRORS:
+            logger.error(_("TTS chunks that failed: {0} of {1}").format(
+                self.error_count, self.total_chunks))
         if self.all_chunks_failed():
             raise Exception(f"All {self.total_chunks} chunks failed to generate speech")
             
@@ -223,7 +232,6 @@ class TextToSpeechRunner:
         if os.path.exists(final_output_path_mp3) and not self.overwrite:
             logger.info("Using existing generation file: " + final_output_path_mp3)
             return
-        logger.info(f"Generating speech file [{self.config.provider.value}]: {output_path}")
         self._provider.generate_speech_file(text, output_path)
 
     def play_async(self, filepath):
@@ -293,7 +301,8 @@ class TextToSpeechRunner:
             self.add_speech_file_to_queue(output_path)
         except Exception as e:
             invocation.increment_error()
-            logger.error(_("TTS generation error: {0}").format(str(e)))
+            if invocation.error_count <= MAX_LOGGED_CHUNK_ERRORS:
+                logger.error(_("TTS generation error: {0}").format(str(e)))
             # Clean up the output file if it was created
             if os.path.exists(output_path):
                 try:
@@ -409,10 +418,13 @@ class TextToSpeechRunner:
         for i in range(len(self.audio_paths)):
             f = self.audio_paths[i]
             args.append(f.replace("\\", "/"))
-            logger.info(f"File {f} was found: {os.path.exists(f)}")
             if i < len(self.audio_paths) - 1:
                 args.append(silence_file.replace("\\", "/"))
         args.append(output_path_no_unicode.replace("\\", "/"))
+        missing = [f for f in self.audio_paths if not os.path.exists(f)]
+        if missing:
+            logger.warning(_("Audio files missing before combining: {0} of {1}").format(
+                len(missing), len(self.audio_paths)))
         # logger.info(args)
         try:
             completed_process = subprocess.run(args)

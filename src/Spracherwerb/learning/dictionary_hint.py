@@ -8,13 +8,13 @@ just fall back to generic (not vocabulary-grounded) content instead of
 failing.
 """
 
-import logging
 from typing import Any, Optional
 
 from Spracherwerb.vocabulary import translation_import
+from lib.logging_setup import get_logger
 from lib.translations import _
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def pick_vocabulary_hint(services: Any, limit: int = 5) -> Optional[str]:
@@ -27,6 +27,9 @@ def pick_vocabulary_hint(services: Any, limit: int = 5) -> Optional[str]:
     candidates = services.vocabulary_pool.get_review_candidates(
         source_language, target_language, limit=limit)
 
+    failed_words = []
+    last_error = None
+    hint = None
     for entry in candidates:
         source_word = translation_import.format_source_for_display(entry.get('source_text', '')).split(',')[0].strip()
         target_word = translation_import.coerce_str(entry.get('translated_text', ''))
@@ -35,13 +38,18 @@ def pick_vocabulary_hint(services: Any, limit: int = 5) -> Optional[str]:
         try:
             result = word_reference.lookup(source_word, source_language, target_language)
         except Exception as e:
-            logger.warning(_("Dictionary lookup failed for {0!r}: {1}").format(source_word, e))
+            failed_words.append(source_word)
+            last_error = e
             continue
         pos = _first_part_of_speech(result)
         if pos:
-            return f"{target_word} ({pos})"
+            hint = f"{target_word} ({pos})"
+            break
 
-    return None
+    if failed_words:
+        logger.warning(_("Dictionary lookup failed for {0}: {1}").format(
+            ", ".join(failed_words), last_error))
+    return hint
 
 
 def _first_part_of_speech(result: Any) -> Optional[str]:

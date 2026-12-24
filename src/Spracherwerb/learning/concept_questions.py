@@ -24,13 +24,13 @@ here without trusting the model's numbering.
 from __future__ import annotations
 
 import json
-import logging
 import random
 from dataclasses import dataclass, field
 from typing import Any, List, Optional
+from lib.logging_setup import get_logger
 from lib.translations import _
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 MIN_OPTIONS = 2
 MAX_OPTIONS = 6
@@ -91,8 +91,13 @@ def parse_concept_lesson(
 
     explanation = _clean_str(data.get("explanation"))
     examples = [e for e in map(_parse_example, _as_list(data.get("examples"))) if e]
-    questions = [q for q in (_parse_question(item, rng) for item in _as_list(data.get("questions"))) if q]
+    raw_questions = _as_list(data.get("questions"))
+    questions = [q for q in (_parse_question(item, rng) for item in raw_questions) if q]
+    if len(questions) < len(raw_questions):
+        logger.warning(_("Concept questions left out as unusable: {0} of {1}").format(
+            len(raw_questions) - len(questions), len(raw_questions)))
     if not explanation and not questions:
+        logger.warning(_("Concept lesson had neither an explanation nor a usable question"))
         return None
     return ConceptLesson(
         concept=_clean_str(data.get("concept")),
@@ -108,6 +113,7 @@ def _extract_json_object(text: str) -> Optional[dict]:
     text = text or ""
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end <= start:
+        logger.warning(_("Concept lesson contained no JSON object"))
         return None
     try:
         data = json.loads(text[start:end + 1])

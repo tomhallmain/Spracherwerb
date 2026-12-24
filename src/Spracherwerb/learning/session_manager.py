@@ -1,14 +1,14 @@
 import time
 from typing import Optional, Dict, Any, List
 from enum import Enum, auto
-import logging
 
+from lib.logging_setup import get_logger
 from lib.translations import _
 from .session_config import SessionConfig
 from .session_context import SessionContext, UserAction
 from .learning_session import LearningSession
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SessionContextEnum(Enum):
@@ -72,6 +72,7 @@ class SessionManager:
             raise Exception("No active session to end")
         session.handle_user_action(UserAction.STOP)
         self.active_session_id = None
+        logger.info("Ended learning session")
         
     def cancel_session(self) -> None:
         """Cancel the active session"""

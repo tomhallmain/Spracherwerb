@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
@@ -180,6 +181,7 @@ def apply() -> None:
     _applied = True
     _pin_key_backup_dir()
     _pin_log_dir()
+    _follow_captured_stderr()
     install_fake_keyring()
     # A second guard behind the overrides: with no user files under REPO_ROOT,
     # a test that gets past them has nothing to move.
@@ -191,15 +193,42 @@ def apply() -> None:
     _load_singletons()
 
 
+class _ConsoleHandler(logging.StreamHandler):
+    """Writes to the sys.stderr of the moment."""
+
+    @property
+    def stream(self):
+        return sys.stderr
+
+    @stream.setter
+    def stream(self, value):
+        """StreamHandler assigns this; it always comes from sys."""
+
+
+def _follow_captured_stderr() -> None:
+    """Make every console log handler follow pytest's output capture.
+
+    A handler keeps the stderr it finds when its module is first imported.
+    pytest does not capture output while it imports the conftest files of
+    subfolders, so a logger created there would print into the test report.
+    Must run before other project modules import get_logger.
+    """
+    logging_setup = importlib.import_module("lib.logging_setup")
+    create_logger = logging_setup.get_logger
+
+    def adapt(logger):
+        for handler in logger.handlers:
+            if type(handler) is logging.StreamHandler:
+                handler.__class__ = _ConsoleHandler
+        return logger
+
+    adapt(logging_setup.root_logger)
+    logging_setup.get_logger = lambda module_name: adapt(create_logger(module_name))
+
+
 def _load_singletons() -> None:
     """Create the config and cache singletons now, and stop the run if either
-    is outside the throwaway tree.
-
-    Loading them here also settles where their log output goes. A logger keeps
-    the stderr it finds at first import, and pytest does not capture output
-    while it imports the conftest files of subfolders: a logger created there
-    can print into the test report for the rest of the run.
-    """
+    is outside the throwaway tree."""
     config = importlib.import_module("Spracherwerb.config").config
     cache = importlib.import_module("Spracherwerb.persistence.app_info_cache").app_info_cache
     for path in (config.config_path, cache._cache_loc, cache._json_loc):

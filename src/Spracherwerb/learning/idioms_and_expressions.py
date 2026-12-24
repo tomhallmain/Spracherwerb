@@ -11,12 +11,12 @@ attempt rather than pretending to score it. `complete()` reports
 
 from __future__ import annotations
 
-import logging
 import re
 from typing import Any, Dict, List
 
 from Spracherwerb.vocabulary import translation_import
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -26,7 +26,7 @@ from .base_learning_module import BaseLearningModule
 from .bilingual_phrasing import bilingual_phrase
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 IDIOMS_PER_SESSION = 3
 IDIOM_MARKER_RE = re.compile(r'IDIOM\s*\d+:', re.IGNORECASE)
@@ -81,7 +81,7 @@ class IdiomsAndExpressions(BaseLearningModule):
             query = self._build_intro_query(services)
             turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         except Exception as e:
-            logger.warning(_("IdiomsAndExpressions failed to start: {0}").format(e))
+            logger.warning(_("IdiomsAndExpressions failed to start: {0}").format(e), exc_info=True)
             turn = None
 
         if turn is None:

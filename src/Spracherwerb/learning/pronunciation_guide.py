@@ -12,11 +12,11 @@ pronunciation yet.
 
 from __future__ import annotations
 
-import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 from Spracherwerb.vocabulary import translation_import
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -26,7 +26,7 @@ from .base_learning_module import BaseLearningModule
 from .bilingual_phrasing import bilingual_phrase
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 ITEMS_PER_SESSION = 5
 _REPLAY_WORDS = ("replay", "again", "repeat", "wiederholen", "encore", "otra vez", "ripeti")
@@ -92,7 +92,7 @@ class PronunciationGuide(BaseLearningModule):
         try:
             self._system_prompt = self._build_system_prompt(services)
         except Exception as e:
-            logger.warning(_("PronunciationGuide failed to load its activity prompt: {0}").format(e))
+            logger.warning(_("PronunciationGuide failed to load its activity prompt: {0}").format(e), exc_info=True)
             self._system_prompt = ""
 
         self._queue = candidates

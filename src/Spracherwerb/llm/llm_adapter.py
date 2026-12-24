@@ -7,6 +7,7 @@ that matches the blacklist.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from typing import List, Optional
 
@@ -96,9 +97,13 @@ class LLM:
         logger.info(f"Asking LLM {client.settings.model or '(server default)'}:\n{query}")
         exempt_text = "\n".join(message.text for message in messages)
         for _attempt in range(1 + _MAX_REGENERATIONS):
+            started = time.monotonic()
             result = client.generate(
                 GenerationRequest(messages, timeout=timeout), priority=PRIORITY_INTERACTIVE)
             text = speakable_text(result.text)
+            logger.info(f"LLM answered in {time.monotonic() - started:.1f}s ({len(text)} characters)")
+            if result.truncated:
+                logger.warning(_("The LLM response was cut short: {0}").format(result.truncation_reason))
             if not text.strip():
                 raise LLMResponseException(_("The LLM response contains no usable text"))
             if Blacklist.accepts(text, _("LLM response"), exempt_text):

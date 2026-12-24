@@ -163,17 +163,16 @@ class Gutenberg:
             data = response.json()
             logger.debug(f"Gutendex returned {len(data.get('results', []))} candidate(s) "
                          f"(of {data.get('count')} total)")
+            cache_hits = 0
 
             results = []
             cache_dirty = False
             for book_data in data.get("results", []):
                 cached = self.books.get(book_data.get("id"))
                 if cached is not None and self._is_cache_valid(cached):
-                    logger.debug(f"Book {book_data.get('id')}: cache hit, "
-                                 f"word_count={cached.word_count}")
+                    cache_hits += 1
                     book = cached
                 else:
-                    logger.debug(f"Book {book_data.get('id')}: cache miss/stale, parsing fresh")
                     book = self._parse_book_data(book_data)
                     self.books[book.id] = book
                     cache_dirty = True
@@ -192,7 +191,7 @@ class Gutenberg:
                 self._save_cache()
 
             logger.info(f"Gutenberg search: returning {len(results)} book(s), "
-                        f"word_counts={[b.word_count for b in results]}")
+                        f"cache_hits={cache_hits}, word_counts={[b.word_count for b in results]}")
 
             return results
 

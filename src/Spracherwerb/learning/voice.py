@@ -1,5 +1,4 @@
 import datetime
-import traceback
 
 from typing import Optional
 
@@ -17,8 +16,7 @@ try:
     from Spracherwerb.tts.providers import TTSProviderType
     tts_runner_imported = True
 except Exception as e:
-    logger.error(str(e))
-    logger.warning(_("Failed to import tts_runner."))
+    logger.warning(_("Failed to import tts_runner: %s"), e)
 
 
 def _resolve_provider() -> "TTSProviderType":
@@ -101,8 +99,7 @@ class Voice:
         try:
             return temp_tts.speak(text, save_mp3=save_mp3, locale=locale)
         except Exception as e:
-            logger.error(str(e))
-            traceback.print_exc()
+            logger.exception(_("Speech generation failed: %s"), e)
 
     def prepare_to_say(
         self,
@@ -123,8 +120,7 @@ class Voice:
         try:
             return self._tts.speak(text, save_mp3=save_mp3, locale=locale)
         except Exception as e:
-            logger.error(str(e))
-            traceback.print_exc()
+            logger.exception(_("Speech generation failed: %s"), e)
 
     def speak_file(
         self,
@@ -149,8 +145,7 @@ class Voice:
                 locale=locale,
             )
         except Exception as e:
-            logger.error(str(e))
-            traceback.print_exc()
+            logger.exception(_("Speech generation failed: %s"), e)
 
     def finish_speaking(self):
         if not self.can_speak or self._tts is None:

@@ -573,12 +573,15 @@ class SettingsWindow(SmartWindow):
 
         previous_url = self._llm_server_url()
         if changed:
-            if not config.save_values(self._values_to_save(changed)):
+            values = self._values_to_save(changed)
+            if not config.save_values(values):
                 QMessageBox.critical(
                     self, _("Settings Not Saved"),
                     _("The settings could not be written to {0}. See the log for details.").format(
                         config.config_path))
                 return False
+            # Names only: a value can be a password.
+            logger.info(_("Settings saved: {0}").format(", ".join(values)))
             for field in changed:
                 field.saved = field.read()
 

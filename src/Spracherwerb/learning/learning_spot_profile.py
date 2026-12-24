@@ -142,20 +142,15 @@ class LearningSpotProfile:
         
     def get_last_spoken_spot(self) -> Optional[LearningSpot]:
         """Get the most recent spot that was actually spoken"""
-        logger.debug(f"Starting get_last_spoken_spot for profile created at {self.creation_time}")
         idx = 0
         max_iterations = 100  # Failsafe to prevent infinite loops
         
         while True:
             spot = self.get_previous_spot(idx=idx)
             if spot is None:
-                logger.debug(f"No spot found at index {idx}")
                 return None
                 
-            logger.debug(f"Checking spot at index {idx}: timestamp={spot.timestamp}, was_spoken={spot.was_spoken}")
-            
             if spot.was_spoken:
-                logger.debug(f"Found spoken spot at index {idx}: timestamp={spot.timestamp}")
                 return spot
                 
             idx += 1

@@ -116,6 +116,9 @@ class LearningMemory:
                 logger.warning(_("Learning progress will not be saved until the app is restarted."))
         for name, value in progress.items():
             setattr(LearningMemory, name, value)
+        logger.debug("Learning progress loaded: words=%d, grammar points=%d",
+                     sum(map(len, LearningMemory.vocabulary_learned.values())),
+                     sum(map(len, LearningMemory.grammar_points_covered.values())))
 
     @staticmethod
     def save():

@@ -2,13 +2,16 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                              QTextEdit, QPushButton, QMessageBox)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeyEvent
-import traceback
 
 from Spracherwerb.config import config
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 from Spracherwerb.vocabulary import translation_import
 from extensions.wordreference import WordReference, WordReferenceError
+
+logger = get_logger(__name__)
+
 
 class CustomTextEdit(QTextEdit):
     def find_next_input_widget(self, forward=True):
@@ -75,10 +78,9 @@ class CustomTextEdit(QTextEdit):
                     if next_widget:
                         next_widget.setFocus()
                     else:
-                        print("No next widget found")
+                        logger.debug("No next widget found")
                 except Exception as e:
-                    print(f"Error in tab navigation: {e}")
-                    traceback.print_exc()
+                    logger.exception(_("Error in tab navigation: {0}").format(e))
             event.accept()
         else:
             super().keyPressEvent(event)

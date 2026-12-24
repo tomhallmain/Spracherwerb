@@ -53,6 +53,8 @@ class VocabularyPool:
             candidates.append(entry)
         if shuffle:
             random.shuffle(candidates)
+        logger.debug(f"Review candidates for {source_language}-{target_language}: "
+                     f"{len(candidates)} of {len(entries)} saved translations, limit={limit}")
         return candidates[:limit]
 
     def record_word_result(

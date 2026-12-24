@@ -15,13 +15,13 @@ target-language example sentences and answer explanations are given to TTS
 
 from __future__ import annotations
 
-import logging
 import random
 import re
 from typing import Any, Dict, List, Optional
 
 from Spracherwerb.vocabulary import translation_import
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -33,7 +33,7 @@ from .concept_questions import ConceptLesson, ConceptQuestion, parse_concept_les
 from .learning_memory import LearningMemory
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # A second request only follows a reply that couldn't be used; an unreachable
 # LLM isn't retried, since each attempt can wait out the full timeout.
@@ -117,7 +117,7 @@ class ConceptualLearning(BaseLearningModule):
             saved_entries = self._saved_entries(services)
             lesson = self._request_lesson(services, saved_entries)
         except Exception as e:
-            logger.warning(_("ConceptualLearning failed to start: {0}").format(e))
+            logger.warning(_("ConceptualLearning failed to start: {0}").format(e), exc_info=True)
 
         if lesson is None:
             self._active = False

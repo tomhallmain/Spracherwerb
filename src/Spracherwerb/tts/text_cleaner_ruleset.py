@@ -478,7 +478,7 @@ class TextCleanerRuleset:
         for rule_config in config.text_cleaner_ruleset:
             rule = TextModifierRule(**rule_config)
             self.add_rule(rule)
-            logger.info(f"Added rule: {rule}")
+        logger.debug(f"Text cleaner rules added: {len(self.rules)}")
         
         # Load number words configuration from config if available
         if hasattr(config, 'number_words') and config.number_words:

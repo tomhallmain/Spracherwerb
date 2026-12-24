@@ -9,11 +9,11 @@ doesn't have a part of speech for any of the candidate words.
 
 from __future__ import annotations
 
-import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -25,7 +25,7 @@ from .dictionary_hint import pick_vocabulary_hint
 from .learning_memory import LearningMemory
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 EXERCISES_PER_SESSION = 3
 EXPLANATION_MARKER = "EXPLANATION:"
@@ -106,7 +106,7 @@ class GrammarPractice(BaseLearningModule):
                 query += f" If it fits naturally, use this word the learner already knows: {vocab_hint}."
             turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         except Exception as e:
-            logger.warning(_("GrammarPractice failed to start: {0}").format(e))
+            logger.warning(_("GrammarPractice failed to start: {0}").format(e), exc_info=True)
             turn = None
 
         if turn is None:

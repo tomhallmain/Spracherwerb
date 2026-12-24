@@ -7,11 +7,11 @@ project's established pattern for optional external services (Teikr,
 TTS).
 """
 
-import logging
 from typing import Any, Optional, Tuple
+from lib.logging_setup import get_logger
 from lib.translations import _
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def ask_llm(

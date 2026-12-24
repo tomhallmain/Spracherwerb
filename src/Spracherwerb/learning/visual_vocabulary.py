@@ -9,7 +9,6 @@ prompts for that turn rather than blocking or erroring out.
 
 from __future__ import annotations
 
-import logging
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -17,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from Spracherwerb.vocabulary import translation_import
 from lib.cache_paths import resolve_cache_subdir
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -29,7 +29,7 @@ from .learning_memory import LearningMemory
 from .recall_matching import check_recall_answer, resolve_recall_direction
 from .vocabulary_builder import TARGET_PHRASES as TEXT_PHRASES
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def image_cache_dir() -> Path:
@@ -92,6 +92,8 @@ class VisualVocabulary(BaseLearningModule):
             bool(getattr(services.session_config, 'enable_visual_learning', True))
             and image_hint.is_teikr_available(services)
         )
+
+        logger.debug(f"Visual vocabulary: words={len(candidates)}, pictures={self._teikr_available}")
 
         if not candidates:
             return ActivityStartResult(

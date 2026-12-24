@@ -11,14 +11,14 @@ be drawn while the learner works through the earlier items -- so the wait, when
 there is one, happens once per word rather than once per turn.
 """
 
-import logging
 from pathlib import Path
 from typing import Any, Iterable, Optional, Tuple
 
 from .media_generation import MediaPriority, find_cached
+from lib.logging_setup import get_logger
 from lib.translations import _
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 #: Upper bound on waiting for the current item. Past this the activity carries
 #: on without a picture; the file still lands in the cache, so the next time

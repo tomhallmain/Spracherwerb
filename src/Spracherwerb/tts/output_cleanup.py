@@ -44,7 +44,6 @@ def cleanup_orphaned_output_files(directory: str) -> int:
         try:
             os.remove(path)
             removed += 1
-            logger.info("Removed disposable TTS output file: %s", name)
         except OSError as e:
             logger.warning(_("Failed to remove disposable TTS output file %s: %s"), name, e)
 

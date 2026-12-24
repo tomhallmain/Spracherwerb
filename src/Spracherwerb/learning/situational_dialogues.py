@@ -11,7 +11,6 @@ image via Teikr (see image_hint.py, shared with VisualVocabulary).
 
 from __future__ import annotations
 
-import logging
 import random
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -19,6 +18,7 @@ from typing import Any, Dict, Optional
 from Spracherwerb.vocabulary import translation_import
 from lib.cache_paths import resolve_cache_subdir
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from . import image_hint
@@ -28,7 +28,7 @@ from .activity_types import ActivityType
 from .base_learning_module import BaseLearningModule
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 MAX_TURNS = 8
 GOAL_MARKER = "[GOAL MET]"
@@ -100,7 +100,7 @@ class SituationalDialogues(BaseLearningModule):
                 system_prompt=self._system_prompt,
             )
         except Exception as e:
-            logger.warning(_("SituationalDialogues failed to start: {0}").format(e))
+            logger.warning(_("SituationalDialogues failed to start: {0}").format(e), exc_info=True)
             turn = None
 
         if turn is None:

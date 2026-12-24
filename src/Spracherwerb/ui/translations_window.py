@@ -13,11 +13,14 @@ from Spracherwerb.persistence.app_info_cache import app_info_cache
 from Spracherwerb.config import config
 from lib.language import Language
 from Spracherwerb.globals import TranslationSortOrder
+from lib.logging_setup import get_logger
 from lib.translations import _
 from Spracherwerb.vocabulary.translation_data_manager import TranslationDataManager
 from Spracherwerb.vocabulary import translation_import
 from Spracherwerb.vocabulary import translation_listing
 from Spracherwerb.ui.translation_dialog import TranslationDialog
+
+logger = get_logger(__name__)
 
 
 class TranslationsWindow(SmartWindow):
@@ -150,6 +153,7 @@ class TranslationsWindow(SmartWindow):
                 translation_import.normalize_target_article_fields(
                     t, config.target_language)
         except Exception as e:
+            logger.exception(_("Failed to load translations: {0}").format(e))
             QMessageBox.warning(self, _("Error"), _("Failed to load translations: {0}").format(e))
             self.translations = []
     
@@ -191,6 +195,7 @@ class TranslationsWindow(SmartWindow):
                 else:
                     QMessageBox.information(self, _("Save Cancelled"), _("Translation save was cancelled to prevent data loss."))
         except Exception as e:
+            logger.exception(_("Failed to save translations: {0}").format(e))
             QMessageBox.warning(self, _("Error"), _("Failed to save translations: {0}").format(e))
     
     def update_language_display(self):
@@ -419,6 +424,7 @@ class TranslationsWindow(SmartWindow):
         try:
             raw_rows = self._parse_import_file(file_path)
         except Exception as e:
+            logger.exception(_("Could not read the import file: {0}").format(e))
             QMessageBox.warning(self, _("Import Failed"), _("Could not read the file:\n{0}").format(e))
             return
 
@@ -468,6 +474,7 @@ class TranslationsWindow(SmartWindow):
         try:
             existing = self.data_manager.get_language_pair(source_language, target_language) or []
         except Exception as e:
+            logger.exception(_("Could not load the translations to import into: {0}").format(e))
             QMessageBox.warning(
                 self,
                 _("Import Failed"),
@@ -559,6 +566,11 @@ class TranslationsWindow(SmartWindow):
             ).format(len(skipped)))
         if save_failed:
             result_lines.append(_("The save did not complete; no changes were written."))
+        if save_failed:
+            logger.error(_("The imported translations could not be saved"))
+        else:
+            logger.info(_("Translations imported from {0}: {1} (merged: {2}, duplicates: {3}, skipped: {4})").format(
+                file_path, imported_count, merged_into_existing_count, duplicate_count, len(skipped)))
         QMessageBox.information(self, _("Import Complete"), "\n".join(result_lines))
 
     # One ``target - source`` entry per line; no delimiter to interpret, so a

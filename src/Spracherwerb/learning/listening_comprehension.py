@@ -9,11 +9,11 @@ for it yet.
 
 from __future__ import annotations
 
-import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 from Spracherwerb.vocabulary import translation_import
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -23,7 +23,7 @@ from .base_learning_module import BaseLearningModule
 from .bilingual_phrasing import bilingual_phrase
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 QUESTION_MARKER = "QUESTION:"
 
@@ -159,7 +159,7 @@ class ListeningComprehension(BaseLearningModule):
                 f"at a {proficiency} proficiency level."
             )
         except Exception as e:
-            logger.warning(_("ListeningComprehension failed to load its activity prompt: {0}").format(e))
+            logger.warning(_("ListeningComprehension failed to load its activity prompt: {0}").format(e), exc_info=True)
             return None
         query = (
             "Write a short passage (3-5 sentences) about an everyday topic, then "
@@ -179,6 +179,7 @@ class ListeningComprehension(BaseLearningModule):
             question = question.strip()
             if passage and question:
                 return passage, question
+        logger.info(_("The listening passage came without a question; asking a general one."))
         # Model didn't follow the format -- treat the whole thing as the
         # passage and fall back to a generic question rather than failing.
         return text.strip(), _("What was the passage about?")

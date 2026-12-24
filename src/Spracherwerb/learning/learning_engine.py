@@ -1,6 +1,5 @@
 from typing import Optional, Dict, Any, List
 import time
-import logging
 
 from extensions.gutenberg import Gutenberg
 from extensions.languagetool import LanguageTool
@@ -8,6 +7,8 @@ from Spracherwerb.llm.llm_adapter import LLM
 from extensions.teikr_client import TeikrClient
 from extensions.wordreference import WordReference
 from Spracherwerb.config import config
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 from .activity_registry import ActivityRegistry
 from .activity_results import ModuleServices
@@ -19,7 +20,7 @@ from .prompter import Prompter
 from .session_context import SessionContext, UserAction
 from .session_config import SessionConfig
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _text_to_speak(result) -> str:
@@ -108,12 +109,18 @@ class LearningEngine:
             "media_generated": [],
         }
 
+        started = time.monotonic()
         start_result = module.start(services)
         if start_result.voice_response is None:
             start_result.voice_response = self._maybe_generate_voice(_text_to_speak(start_result))
 
         payload = start_result.to_dict()
         payload["config"] = self.config.to_dict()
+        logger.info(_("Activity started: {0} ({1} to {2}, level: {3})").format(
+            activity_type, self.config.source_language, self.config.target_language,
+            self.config.proficiency_level))
+        logger.debug(f"{activity_type} took {time.monotonic() - started:.1f}s to start, "
+                     f"expects_response={start_result.expects_response}")
         return payload
 
     def process_user_response(self, response: str) -> Dict[str, Any]:
@@ -121,6 +128,7 @@ class LearningEngine:
             raise Exception("No active activity to process response for")
 
         services = self._services()
+        started = time.monotonic()
         turn_result = self.current_module.handle_response(response, services)
         if turn_result.voice_response is None:
             turn_result.voice_response = self._maybe_generate_voice(_text_to_speak(turn_result))
@@ -135,6 +143,8 @@ class LearningEngine:
         )
         if turn_result.media_path:
             self.activity_results["media_generated"].append(turn_result.media_path)
+        logger.debug(f"{self.current_activity} turn {len(self.activity_results['responses'])} "
+                     f"took {time.monotonic() - started:.1f}s, is_complete={turn_result.is_complete}")
 
         return turn_result.to_dict()
 
@@ -161,6 +171,9 @@ class LearningEngine:
         )
 
         self.state.complete_activity(self.current_activity, self.activity_results)
+        logger.info(_("Activity ended: {0} (answers: {1}, minutes: {2:.1f})").format(
+            self.current_activity, len(self.activity_results["responses"]),
+            self.activity_results["duration"] / 60))
 
         self.current_activity = None
         self.current_module = None

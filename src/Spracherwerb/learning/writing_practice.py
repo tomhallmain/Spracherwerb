@@ -10,10 +10,10 @@ matching the MVP's "degrades gracefully if LanguageTool key missing" bar.
 
 from __future__ import annotations
 
-import logging
 from typing import Any, Dict, List, Optional
 
 from lib.language import Language
+from lib.logging_setup import get_logger
 from lib.translations import _
 
 from .activity_registry import ActivityRegistry
@@ -24,7 +24,7 @@ from .bilingual_phrasing import bilingual_phrase
 from .dictionary_hint import pick_vocabulary_hint
 from .llm_turn import ask_llm
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 MAX_CORRECTIONS_SHOWN = 5
 
@@ -72,7 +72,7 @@ class WritingPractice(BaseLearningModule):
                 query += f" If it fits naturally, suggest they use this word they already know: {vocab_hint}."
             turn = ask_llm(services.llm, query, system_prompt=system_prompt)
         except Exception as e:
-            logger.warning(_("WritingPractice failed to start: {0}").format(e))
+            logger.warning(_("WritingPractice failed to start: {0}").format(e), exc_info=True)
             turn = None
 
         if turn is None:
