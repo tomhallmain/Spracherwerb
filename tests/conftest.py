@@ -34,10 +34,9 @@ _bootstrap_mod = importlib.util.module_from_spec(_bootstrap_spec)
 _bootstrap_spec.loader.exec_module(_bootstrap_mod)
 _bootstrap_mod.apply()
 
-_default_blacklist_src = os.path.join(
-    _project_root, "library_data", "data", "blacklist_default.enc"
-)
-_config_example_src = os.path.join(_project_root, "configs", "config_example.json")
+_shipped_data = os.path.join(_project_root, "Spracherwerb", "data")
+_default_blacklist_src = os.path.join(_shipped_data, "blacklist_default.enc")
+_config_example_src = os.path.join(_shipped_data, "config_example.json")
 
 
 def repoint_singleton_bindings(monkeypatch, singleton) -> None:
@@ -76,8 +75,6 @@ def pytest_addoption(parser):
 
 def _write_isolated_config(configs_dir: Path, backup_dir: Path) -> None:
     """Copy config_example.json into *configs_dir* with test-safe paths."""
-    if not os.path.isfile(_config_example_src):
-        return
     config_dest = configs_dir / "config.json"
     shutil.copy(_config_example_src, config_dest)
     with open(config_dest, "r", encoding="utf-8") as handle:
@@ -132,8 +129,7 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     monkeypatch.setattr(blacklist.Blacklist, "_items", [])
     monkeypatch.setattr(blacklist.Blacklist, "_mode", blacklist.DEFAULT_MODE)
     default_blacklist = tmp_path / "blacklist_default.enc"
-    if os.path.isfile(_default_blacklist_src):
-        shutil.copy(_default_blacklist_src, default_blacklist)
+    shutil.copy(_default_blacklist_src, default_blacklist)
     monkeypatch.setattr(blacklist, "DEFAULT_BLACKLIST_FILE", str(default_blacklist))
 
     yield

@@ -25,8 +25,7 @@ class GutenbergSelector:
         """Initialize the selector with LLM and Gutenberg instances."""
         self.llm = llm
         self.gutenberg = gutenberg
-        prompts_directory = getattr(config, "prompts_directory", "prompts")
-        self.prompts_dir = Path(prompts_directory)
+        self.prompts_dir = Path(config.prompts_directory)
 
     @staticmethod
     def _parse_json_response(result: Optional[LLMResult], action: str) -> Dict[str, Any]:

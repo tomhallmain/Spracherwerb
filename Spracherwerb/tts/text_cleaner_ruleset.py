@@ -1,8 +1,8 @@
 
-import os
 import re
 
 from Spracherwerb.config import config
+from lib.app_paths import data_path
 from lib.logging_setup import get_logger
 from lib.translations import I18N, _
 
@@ -484,9 +484,9 @@ class TextCleanerRuleset:
         if hasattr(config, 'number_words') and config.number_words:
             self._load_number_words_from_config(config.number_words)
         
-        # Load English detection words from dictionary_en.txt in the tts directory
+        # Load English detection words
         self.english_detection_words = set()
-        dictionary_path = os.path.join(os.path.dirname(__file__), 'dictionary_en.txt')
+        dictionary_path = data_path('dictionaries', 'dictionary_en.txt')
         try:
             with open(dictionary_path, 'r', encoding='utf-8') as f:
                 self.english_detection_words = set(line.strip().lower() for line in f if line.strip())

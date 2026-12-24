@@ -164,9 +164,9 @@ def test_blacklist_changes_do_not_reach_the_next_test(_run):
 def test_blacklist_writes_stay_in_the_test_tree(tmp_path):
     from Spracherwerb import blacklist
     from Spracherwerb.persistence.app_info_cache import app_info_cache
-    from lib.app_paths import resource_path
+    from lib.app_paths import data_path
 
-    with open(resource_path("library_data", "data", "blacklist_default.enc"), "rb") as handle:
+    with open(data_path("blacklist_default.enc"), "rb") as handle:
         shipped = handle.read()
 
     blacklist.Blacklist.add(blacklist.BlacklistItem("quax"))
@@ -175,7 +175,7 @@ def test_blacklist_writes_stay_in_the_test_tree(tmp_path):
 
     assert blacklist.app_info_cache is app_info_cache
     assert (tmp_path / "cache" / "app_info_cache.enc").is_file()
-    with open(resource_path("library_data", "data", "blacklist_default.enc"), "rb") as handle:
+    with open(data_path("blacklist_default.enc"), "rb") as handle:
         assert handle.read() == shipped
 
 

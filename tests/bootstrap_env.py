@@ -95,11 +95,12 @@ def _pin_log_dir() -> None:
 
 
 def _real_user_files() -> "dict[str, tuple]":
-    """(size, mtime) of the user's own files, by path: in the repo, and in the
-    app data and translations directories as they are without the overrides."""
+    """(size, mtime) of the user's own files, by path: in the repo (with the
+    shipped data files), and in the app data and translations directories as they are without the overrides."""
     root = Path(__file__).resolve().parent.parent
     files = [*root.glob("app_info_cache.*"), root / "learning_memory"]
     folders = [root / "configs", root / "library_data" / "data", root / "cache",
+               root / "Spracherwerb" / "data",
                root / "tts_output", *_real_user_dirs]
     for folder in folders:
         files += folder.rglob("*")
@@ -152,7 +153,7 @@ def apply() -> None:
     _real_files_before = _real_user_files()
 
     project_root = Path(__file__).resolve().parent.parent
-    config_example = project_root / "configs" / "config_example.json"
+    config_example = project_root / "Spracherwerb" / "data" / "config_example.json"
 
     _cleanup_tmp = tempfile.mkdtemp(prefix="spracherwerb_tests_")
     os.environ["SPRACHERWERB_APP_DATA_DIR"] = os.path.join(_cleanup_tmp, "app_data")
@@ -163,17 +164,16 @@ def apply() -> None:
     os.makedirs(os.environ["SPRACHERWERB_CONFIGS_DIR"], exist_ok=True)
     backup_dir = os.path.join(os.environ["SPRACHERWERB_CACHE_DIR"], "backup")
     os.makedirs(backup_dir, exist_ok=True)
-    if config_example.is_file():
-        config_dest = os.path.join(os.environ["SPRACHERWERB_CONFIGS_DIR"], "config.json")
-        shutil.copy(config_example, config_dest)
-        # An error here must stop the run: the example's own backup_dir is a
-        # path in the user's home directory.
-        with open(config_dest, "r", encoding="utf-8") as handle:
-            payload = json.load(handle)
-        payload["backup_dir"] = backup_dir
-        payload["ignore_missing_api_keys"] = True
-        with open(config_dest, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, indent=4)
+    config_dest = os.path.join(os.environ["SPRACHERWERB_CONFIGS_DIR"], "config.json")
+    shutil.copy(config_example, config_dest)
+    # An error here must stop the run: the example's own backup_dir is a
+    # path in the user's home directory.
+    with open(config_dest, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    payload["backup_dir"] = backup_dir
+    payload["ignore_missing_api_keys"] = True
+    with open(config_dest, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=4)
     atexit.register(shutil.rmtree, _cleanup_tmp, True)
     # Runs before the rmtree: Windows cannot delete a log file that is open.
     atexit.register(logging.shutdown)

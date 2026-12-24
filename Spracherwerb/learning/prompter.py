@@ -16,7 +16,7 @@ class Prompter:
     3. Dynamic prompts: Generated through translation when language-specific versions don't exist
     
     Prompt Directory Structure:
-        prompts/
+        data/prompts/
         ├── en/                     # English prompts (fallback language)
         │   ├── vocabulary.txt
         │   ├── grammar.txt

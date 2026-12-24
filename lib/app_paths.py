@@ -4,7 +4,8 @@ Per-user data sits in one app data dir, ``%APPDATA%\\spracherwerb`` on Windows
 and ``~/.local/share/spracherwerb`` elsewhere, holding ``configs/`` (config.json,
 Piper voices), ``cache/`` and ``logs/``. SPRACHERWERB_APP_DATA_DIR relocates all of it;
 SPRACHERWERB_CONFIGS_DIR, SPRACHERWERB_CACHE_DIR and SPRACHERWERB_LOG_DIR
-relocate one part. Shipped read-only files resolve through resource_path().
+relocate one part. Shipped read-only files resolve through data_path(), those
+outside the package through resource_path().
 
 User files found in the repo move in when configs_dir() or cache_dir() is first
 called. An existing file is never overwritten, and nothing moves while an
@@ -23,6 +24,7 @@ APP_DIR_NAME = "spracherwerb"
 RESOURCE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Where user files are looked for when moving them.
 REPO_ROOT = RESOURCE_ROOT
+_PACKAGE_DIR = os.path.join(RESOURCE_ROOT, "Spracherwerb")
 
 APP_DATA_DIR_ENV = "SPRACHERWERB_APP_DATA_DIR"
 CONFIGS_DIR_ENV = "SPRACHERWERB_CONFIGS_DIR"
@@ -57,8 +59,13 @@ def _logger():
 
 
 def resource_path(*parts: str) -> str:
-    """Absolute path of a file shipped with the app."""
+    """Absolute path of a file shipped with the app, from the repo root."""
     return os.path.join(RESOURCE_ROOT, *parts)
+
+
+def data_path(*parts: str) -> str:
+    """Absolute path of a file in the package's data folder."""
+    return os.path.join(_PACKAGE_DIR, "data", *parts)
 
 
 def app_data_dir() -> str:

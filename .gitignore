@@ -11,11 +11,8 @@ app_media_track_cache
 translations.json
 cache/*
 configs/*
-!configs/config_example.json
 library_data/data/*
-!library_data/data/backup
-library_data/data/backup/*
-!library_data/data/blacklist_default.enc
+blacklist_default.enc.bak
 library_data/prose_data/*
 library_data/wiki/*
 muse_memory

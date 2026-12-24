@@ -15,7 +15,7 @@ import pytest
 from Spracherwerb.config import Config
 
 _PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-_CONFIG_EXAMPLE = os.path.join(_PROJECT_ROOT, "configs", "config_example.json")
+_CONFIG_EXAMPLE = os.path.join(_PROJECT_ROOT, "Spracherwerb", "data", "config_example.json")
 
 
 #: Sentinel for "delete this key" in config_from(), distinct from a JSON null.
@@ -111,6 +111,22 @@ class TestValuesStillLoad:
     def test_a_missing_key_keeps_its_default(self, config_from):
         config = config_from(teikr_client_id=_REMOVE)
         assert config.teikr_client_id is None
+
+
+class TestPromptsDirectory:
+    @pytest.mark.parametrize("value", ["", "prompts", None, _REMOVE])
+    def test_without_a_folder_of_the_users_own_the_shipped_prompts_are_used(self, config_from, value):
+        config = config_from(prompts_directory=value)
+        assert config.prompts_directory == Config.SHIPPED_PROMPTS_DIR
+
+    def test_another_folder_is_used(self, config_from, tmp_path):
+        folder = tmp_path / "my_prompts"
+        folder.mkdir()
+        assert config_from(prompts_directory=str(folder)).prompts_directory == str(folder)
+
+    def test_a_missing_folder_falls_back_to_the_shipped_prompts(self, config_from, tmp_path):
+        config = config_from(prompts_directory=str(tmp_path / "missing"))
+        assert config.prompts_directory == Config.SHIPPED_PROMPTS_DIR
 
 
 class TestLearningConfig:

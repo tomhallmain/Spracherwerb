@@ -15,7 +15,7 @@ from enum import Enum
 from typing import Iterable, Optional
 
 from Spracherwerb.persistence.app_info_cache import app_info_cache
-from lib.app_paths import resource_path
+from lib.app_paths import data_path
 from lib.encryptor import symmetric_decrypt_data_from_file, symmetric_encrypt_data_to_file
 from lib.app_info import AppInfo
 from lib.logging_setup import get_logger
@@ -23,7 +23,7 @@ from lib.translations import _
 
 logger = get_logger(__name__)
 
-DEFAULT_BLACKLIST_FILE = resource_path("library_data", "data", "blacklist_default.enc")
+DEFAULT_BLACKLIST_FILE = data_path("blacklist_default.enc")
 # Keeps the terms out of plain sight in the repo; it is not a secret.
 _DEFAULT_PASSPHRASE = f"{AppInfo.APP_IDENTIFIER}_blacklist".encode("utf-8")
 

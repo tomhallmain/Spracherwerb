@@ -35,7 +35,7 @@ class BaseLearningModule(ABC):
         return None
 
     def activity_prompt_name(self) -> str:
-        """Default prompt file stem under ``prompts/activities/``."""
+        """Default prompt file stem under ``data/prompts/activities/``."""
         return self.activity_type.value
 
     def load_activity_prompt(self, services: ModuleServices) -> str:

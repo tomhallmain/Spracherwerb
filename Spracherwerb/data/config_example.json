@@ -60,7 +60,7 @@
     "auto_fix_vlc_plugin_cache": true,
     "max_chunk_tokens": 200,
     
-    "prompts_directory": "prompts",
+    "prompts_directory": "",
     "text_cleaner_ruleset": [
         {
             "pattern": "° ?F",

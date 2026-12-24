@@ -11,7 +11,8 @@ logger = get_logger("config")
 
 
 class Config:
-    EXAMPLE_CONFIG_LOC = app_paths.resource_path("configs", "config_example.json")
+    EXAMPLE_CONFIG_LOC = app_paths.data_path("config_example.json")
+    SHIPPED_PROMPTS_DIR = app_paths.data_path("prompts")
     DIRECTORY_KEYS = ("prompts_directory", "coqui_tts_location", "piper_voices_dir")
     FILEPATH_KEYS = (
         "f5tts_reference_audio", "maskgct_reference_audio", "zonos_reference_audio", "piper_model_path",
@@ -112,7 +113,7 @@ class Config:
         self.max_chunk_tokens = 200
         
         # Learning content configuration
-        self.prompts_directory = "prompts"
+        self.prompts_directory = Config.SHIPPED_PROMPTS_DIR
         self.text_cleaner_ruleset = []
         self.vocabulary_difficulty = "medium"  # easy, medium, hard
         self.grammar_difficulty = "medium"  # easy, medium, hard
@@ -297,6 +298,11 @@ class Config:
 
     def set_directories(self, *directories):
         for directory in directories:
+            # "prompts" is what config files copied from an earlier example hold.
+            if directory == "prompts_directory" and (
+                    str(self.dict.get(directory) or "").strip() in ("", "prompts")):
+                self.prompts_directory = Config.SHIPPED_PROMPTS_DIR
+                continue
             try:
                 setattr(self, directory, self.validate_and_set_directory(directory))
             except Exception as e:

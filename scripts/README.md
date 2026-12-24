@@ -173,9 +173,9 @@ The lint catches structural problems, not wrong content. Before importing,
 read through the normalized file (or have an LLM review it) for what the lint
 can't see:
 
-- **Spelling** on both sides. `Spracherwerb/tts/dictionary_de.txt` and
-  `Spracherwerb/tts/dictionary_en.txt` are word lists (UTF-8, one word per line) to check
-  each side against.
+- **Spelling** on both sides. `dictionary_de.txt` and `dictionary_en.txt`
+  in `Spracherwerb/data/dictionaries/` are word lists (UTF-8, one word per
+  line) to check each side against.
 - **Wrong articles**, e.g. `der Beamter` for `der Beamte`.
 - **Glosses that don't fit**, e.g. a verb carrying the noun's translations.
 - **Fragments the lint doesn't recognize**, left over from WordReference's
