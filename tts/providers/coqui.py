@@ -15,9 +15,9 @@ from typing import Any, Dict, List, Optional
 from tts.providers import BaseTTSProvider
 from tts.speakers import speakers as COQUI_SPEAKERS
 from utils.config import config
-from utils.logging_setup import get_logger
-from utils.utils import Utils
-from utils.translations import _
+from lib.logging_setup import get_logger
+from lib.utils import Utils
+from lib.translations import _
 
 logger = get_logger(__name__)
 

@@ -16,8 +16,8 @@ import re
 from typing import Any, Dict, List
 
 from utils import translation_import
-from utils.globals import Language
-from utils.translations import _
+from lib.language import Language
+from lib.translations import _
 
 from .activity_registry import ActivityRegistry
 from .activity_results import ActivityStartResult, ActivityTurnResult, ModuleServices

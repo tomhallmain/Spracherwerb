@@ -2,10 +2,10 @@ import json
 import os
 import sys
 
-from utils import app_paths
-from utils.utils import Utils
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib import app_paths
+from lib.utils import Utils
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger("config")
 

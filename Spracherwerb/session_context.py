@@ -4,7 +4,7 @@ from typing import Optional, List, Dict, Any
 import time
 
 from utils.config import config
-from utils.translations import _
+from lib.translations import _
 
 
 class UserAction(Enum):

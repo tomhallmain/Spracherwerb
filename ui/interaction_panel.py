@@ -6,8 +6,8 @@ from PySide6.QtCore import Qt, Signal, Slot
 
 from Spracherwerb.media_generation import MediaPriority, MediaState
 from utils.config import config
-from utils.translations import _
-from utils.utils import Utils
+from lib.translations import _
+from lib.utils import Utils
 
 class InteractionPanel(QWidget):
     """Right sidebar for user interaction with the language agent"""

@@ -28,7 +28,7 @@ import logging
 import random
 from dataclasses import dataclass, field
 from typing import Any, List, Optional
-from utils.translations import _
+from lib.translations import _
 
 logger = logging.getLogger(__name__)
 

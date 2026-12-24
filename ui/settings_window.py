@@ -21,8 +21,8 @@ from ui.app_style import AppStyle
 from utils.config import config
 from utils.llm_config import USER_AGENT, llm_settings_from_config
 from utils.llm_secrets import LLM_API_KEY_ID, get_llm_api_key, set_llm_api_key
-from utils.logging_setup import get_logger
-from utils.translations import _, mark_for_translation
+from lib.logging_setup import get_logger
+from lib.translations import _, mark_for_translation
 
 logger = get_logger(__name__)
 
@@ -426,7 +426,7 @@ class SettingsWindow(SmartWindow):
         images = self._add_group(outer, _("Image Generation (Teikr)"))
         self._add_text(images, "server_host", _("Host:"), APPLIES_NEXT_ACTIVITY)
         self._add_int(images, "server_port", _("Port:"), 1, APPLIES_NEXT_ACTIVITY, 65_535)
-        self._add_text(images, "server_password", _("Password:"), password=True)
+        self._add_text(images, "server_password", _("Password:"), APPLIES_NEXT_ACTIVITY, password=True)
         self._add_text(images, "teikr_client_id", _("Name shown in Teikr (blank for the default):"),
                        APPLIES_NEXT_ACTIVITY, blank=None)
 

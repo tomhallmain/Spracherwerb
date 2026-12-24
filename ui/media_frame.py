@@ -33,8 +33,9 @@ from PySide6.QtGui import QCursor, QImage, QImageReader, QMovie, QPainter, QPixm
 
 from ui.app_style import AppStyle
 from ui.media_controls_overlay import MediaControlsOverlay, OVERLAY_HEIGHT
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.logging_setup import get_logger
+from lib.translations import _
+from utils.config import config
 
 logger = get_logger(__name__)
 
@@ -54,9 +55,9 @@ except ImportError:
 # guard exists for. Letting it escape would take the whole ui package down at
 # import, since ui/__init__.py imports this module.
 try:
-    from utils.vlc_plugin_cache import ensure_vlc_plugin_cache_if_stale
+    from lib.vlc_plugin_cache import ensure_vlc_plugin_cache_if_stale
 
-    ensure_vlc_plugin_cache_if_stale()
+    ensure_vlc_plugin_cache_if_stale(config.auto_fix_vlc_plugin_cache)
     import vlc
     _VLC_AVAILABLE = True
 except Exception as _vlc_import_error:  # noqa: BLE001 - see above

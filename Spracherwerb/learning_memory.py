@@ -3,10 +3,10 @@ import pickle
 import gc
 from typing import Optional, Dict, List, Any
 
-from utils.cache_paths import resolve_cache_file
-from utils.logging_setup import get_logger
+from lib.cache_paths import resolve_cache_file
+from lib.logging_setup import get_logger
 from .learning_spot_profile import LearningSpot, LearningSpotProfile
-from utils.translations import _
+from lib.translations import _
 
 logger = get_logger(__name__)
 

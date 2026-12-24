@@ -49,9 +49,9 @@ class _FakeKeyring:
 
 
 def install_fake_keyring() -> "_FakeKeyring":
-    """Point ``utils.encryptor`` at an in-memory credential store.
+    """Point ``lib.encryptor`` at an in-memory credential store.
 
-    Anything that encrypts or decrypts reaches ``utils/encryptor.py``, which
+    Anything that encrypts or decrypts reaches ``lib/encryptor.py``, which
     talks to the real Windows Credential Manager / macOS keychain / Secret
     Service. Tests write their cache to a temp directory, but the *keys* for it
     would go to the live store -- and because key material is consolidated into
@@ -65,11 +65,7 @@ def install_fake_keyring() -> "_FakeKeyring":
     """
     global _fake_keyring
     if _fake_keyring is None:
-        # import_module, because a name re-exported by utils/__init__.py
-        # shadows the submodule it came from. Assigning ``keyring`` on such a
-        # shadowing object would succeed and leave the real credential store in
-        # place, which is the one failure here that must not be silent.
-        encryptor_module = importlib.import_module("utils.encryptor")
+        encryptor_module = importlib.import_module("lib.encryptor")
 
         _fake_keyring = _FakeKeyring()
         encryptor_module.keyring = _fake_keyring
@@ -119,11 +115,11 @@ def _real_user_files() -> "dict[str, tuple]":
 
 
 def _find_real_user_dirs() -> "list[Path]":
-    """Called before the overrides are set. app_paths is loaded from its file,
-    since importing the utils package would create the singletons."""
+    """Called before the overrides are set. app_paths is loaded from its file as
+    a separate copy, so the one the app uses is first imported after them."""
     spec = importlib.util.spec_from_file_location(
         "spracherwerb_tests_real_app_paths",
-        Path(__file__).resolve().parent.parent / "utils" / "app_paths.py")
+        Path(__file__).resolve().parent.parent / "lib" / "app_paths.py")
     app_paths = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(app_paths)
     app_data = Path(app_paths.app_data_dir())
@@ -187,7 +183,7 @@ def apply() -> None:
     install_fake_keyring()
     # A second guard behind the overrides: with no user files under REPO_ROOT,
     # a test that gets past them has nothing to move.
-    importlib.import_module("utils.app_paths").REPO_ROOT = os.path.join(_cleanup_tmp, "no_repo")
+    importlib.import_module("lib.app_paths").REPO_ROOT = os.path.join(_cleanup_tmp, "no_repo")
     # The one shipped file the app can write. Pinned here too for code running
     # outside a test: session fixtures, and threads that outlive their test.
     importlib.import_module("library_data.blacklist").DEFAULT_BLACKLIST_FILE = os.path.join(

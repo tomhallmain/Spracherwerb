@@ -17,9 +17,9 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from utils import translation_import
-from utils.cache_paths import resolve_cache_subdir
-from utils.globals import Language
-from utils.translations import _
+from lib.cache_paths import resolve_cache_subdir
+from lib.language import Language
+from lib.translations import _
 
 from . import image_hint
 from .activity_registry import ActivityRegistry

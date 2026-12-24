@@ -2,7 +2,7 @@ import gettext
 import os
 import re
 
-from utils.logging_setup import get_logger
+from lib.logging_setup import get_logger
 
 _locale = "en" #Utils.get_default_user_language()
 

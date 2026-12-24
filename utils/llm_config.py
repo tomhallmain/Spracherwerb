@@ -11,10 +11,10 @@ from typing import Optional, Tuple
 
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, reset_shared_state
 from extensions.llm.settings import BACKEND_OLLAMA
-from utils.cache_paths import resolve_cache_subdir
+from lib.cache_paths import resolve_cache_subdir
 from utils.llm_secrets import get_llm_api_key
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger(__name__)
 

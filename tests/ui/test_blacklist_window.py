@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QDialog, QMessageBox
 import ui.blacklist_window as window_module
 from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
 from ui.blacklist_window import BlacklistItemDialog, BlacklistTestDialog, BlacklistWindow
-from utils.translations import _
+from lib.translations import _
 
 
 @pytest.fixture(autouse=True)

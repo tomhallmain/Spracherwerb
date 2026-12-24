@@ -3,7 +3,7 @@ from typing import Optional, Dict, Any, List
 from enum import Enum, auto
 import logging
 
-from utils.translations import _
+from lib.translations import _
 from .session_config import SessionConfig
 from .session_context import SessionContext, UserAction
 from .learning_session import LearningSession

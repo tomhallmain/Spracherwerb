@@ -10,18 +10,18 @@ import uuid
 import music_tag
 
 from tts.output_cleanup import cleanup_default_output_directory, is_orphaned_output_wav
-from utils.cache_paths import CachePath
+from lib.cache_paths import CachePath
 from tts.providers import BaseTTSProvider, TTSProviderType, get_provider
 from tts.chunker import Chunker
 from utils.config import config
-from utils.job_queue import JobQueue
-from utils.logging_setup import get_logger
-from utils.utils import Utils
-from utils.vlc_plugin_cache import ensure_vlc_plugin_cache_if_stale
+from lib.job_queue import JobQueue
+from lib.logging_setup import get_logger
+from lib.utils import Utils
+from lib.vlc_plugin_cache import ensure_vlc_plugin_cache_if_stale
 
-ensure_vlc_plugin_cache_if_stale()
+ensure_vlc_plugin_cache_if_stale(config.auto_fix_vlc_plugin_cache)
 import vlc
-from utils.translations import _
+from lib.translations import _
 
 logger = get_logger(__name__)
 

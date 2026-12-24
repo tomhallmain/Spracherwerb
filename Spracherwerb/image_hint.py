@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional, Tuple
 
 from .media_generation import MediaPriority, find_cached
-from utils.translations import _
+from lib.translations import _
 
 logger = logging.getLogger(__name__)
 

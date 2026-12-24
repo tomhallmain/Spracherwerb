@@ -4,13 +4,13 @@ import tempfile
 import time
 from datetime import datetime, timedelta
 
-from utils.logging_setup import get_logger
+from lib.logging_setup import get_logger
 
 logger = get_logger("temp_dir")
 
 
 class TempDir:
-    prefix = "tmp_muse_"
+    prefix = "tmp_spracherwerb_"
     temporary_directory_parent = tempfile.gettempdir()
     open_directories = {}
     # Dictionary to track creation times of files

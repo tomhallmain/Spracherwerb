@@ -9,6 +9,7 @@ from Spracherwerb.learning_engine import LearningEngine
 from Spracherwerb.session_config import SessionConfig
 from Spracherwerb.session_context import SessionContext
 from Spracherwerb.stub_learning_module import StubLearningModule
+from utils.config import config
 from utils.vocabulary_pool import VocabularyPool
 
 
@@ -127,6 +128,15 @@ def test_learning_engine_speaks_voice_text_in_place_of_text_response(session_con
     assert engine.voice.spoken == ["Beispielsatz."]
     assert start["voice_response"] == "speech_1.mp3"
     assert turn["voice_response"] is None
+
+
+def test_the_teikr_client_is_set_up_from_config(session_config, session_context, monkeypatch):
+    for key, value in {"server_host": "example.internal", "server_port": 1234,
+                       "server_password": "secret", "teikr_client_id": "my-laptop"}.items():
+        monkeypatch.setattr(config, key, value)
+    client = LearningEngine(session_config, session_context).teikr_client
+    assert (client._host, client._port, client._password, client._client_id) == (
+        "example.internal", 1234, "secret", "my-laptop")
 
 
 def test_unimplemented_module_start(session_config, session_context):

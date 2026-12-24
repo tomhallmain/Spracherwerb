@@ -2,7 +2,7 @@
 
 import pytest
 from pathlib import Path
-from extensions.gutenberg_selector import GutenbergSelector
+from Spracherwerb.llm.gutenberg_selector import GutenbergSelector
 from extensions.gutenberg import Gutenberg, GutenbergBook
 
 # Calls a live external service; deselected unless you run with -m network.

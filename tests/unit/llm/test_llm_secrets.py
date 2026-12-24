@@ -19,9 +19,9 @@ def store(monkeypatch):
         values[key_id] = value
         return True
 
-    monkeypatch.setattr("utils.encryptor.store_encrypted_password", save)
-    monkeypatch.setattr("utils.encryptor.retrieve_encrypted_password", lambda _s, _a, key_id: values.get(key_id))
-    monkeypatch.setattr("utils.encryptor.delete_stored_password", lambda _s, _a, key_id: values.pop(key_id, None))
+    monkeypatch.setattr("lib.encryptor.store_encrypted_password", save)
+    monkeypatch.setattr("lib.encryptor.retrieve_encrypted_password", lambda _s, _a, key_id: values.get(key_id))
+    monkeypatch.setattr("lib.encryptor.delete_stored_password", lambda _s, _a, key_id: values.pop(key_id, None))
     return values
 
 
@@ -69,7 +69,7 @@ def test_key_in_config_moves_into_the_store(store):
 
 
 def test_key_stays_in_config_when_the_store_fails(monkeypatch):
-    monkeypatch.setattr("utils.encryptor.store_encrypted_password", lambda *_a: False)
+    monkeypatch.setattr("lib.encryptor.store_encrypted_password", lambda *_a: False)
     _enter_key("sk-plain")
     assert get_llm_api_key() == "sk-plain"
     assert _stored_config()["llm_api_key"] == "sk-plain"

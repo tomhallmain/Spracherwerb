@@ -1,4 +1,4 @@
-"""utils/app_paths.py: the per-user directories, their overrides, and moving
+"""lib/app_paths.py: the per-user directories, their overrides, and moving
 user files out of the repo. Every test works on a fake repo in tmp_path."""
 
 import logging
@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from utils import app_paths
+from lib import app_paths
 
 _FAKE_OVERRIDE = "SPRACHERWERB_TEST_FAKE_OVERRIDE"
 

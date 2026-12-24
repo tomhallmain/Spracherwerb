@@ -6,8 +6,8 @@ from PySide6.QtCore import Qt, Signal
 from Spracherwerb.activity_types import ActivityType
 from ui.gutenberg_search_window import GutenbergSearchWindow
 from utils.config import config
-from utils.translations import _, mark_for_translation
-from utils.globals import Language
+from lib.translations import _, mark_for_translation
+from lib.language import Language
 
 # Modes offered in the UI today, in display order. Add a tuple here to offer
 # a new activity once its module exists -- no other ConfigPanel change needed.

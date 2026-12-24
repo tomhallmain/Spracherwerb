@@ -52,7 +52,7 @@ _migrate_lock = threading.Lock()
 
 
 def _logger():
-    from utils.logging_setup import get_logger
+    from lib.logging_setup import get_logger
     return get_logger(__name__)
 
 
@@ -125,7 +125,7 @@ def _migrate_once(key: str, migrate, target: str) -> None:
         try:
             migrate(target)
         except Exception as e:
-            from utils.translations import _
+            from lib.translations import _
             _logger().error(_("Moving files into {0} failed: {1}").format(target, e))
 
 
@@ -150,7 +150,7 @@ def _matches(pattern: str) -> list:
 def _move(source: str, destination: str) -> None:
     """Move *source* to *destination*. An existing file there wins and *source*
     stays; an existing folder is merged into, file by file."""
-    from utils.translations import _
+    from lib.translations import _
 
     try:
         if not os.path.lexists(destination):

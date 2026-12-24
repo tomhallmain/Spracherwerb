@@ -6,7 +6,7 @@ import random
 from typing import Any, Dict, List, Optional
 
 from utils.config import config
-from utils.logging_setup import get_logger
+from lib.logging_setup import get_logger
 
 from Spracherwerb.learning_memory import LearningMemory
 

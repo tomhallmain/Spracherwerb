@@ -171,7 +171,7 @@ class TestMovedPaths:
     @pytest.fixture
     def repo(self, tmp_path, monkeypatch):
         repo = tmp_path / "repo"
-        monkeypatch.setattr("utils.app_paths.REPO_ROOT", str(repo))
+        monkeypatch.setattr("lib.app_paths.REPO_ROOT", str(repo))
         return repo
 
     def test_files_and_folders_are_found_where_they_went(self, config_from, repo):

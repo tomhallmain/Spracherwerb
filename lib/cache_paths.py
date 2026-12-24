@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from utils.app_paths import CACHE_DIR_ENV, cache_dir
+from lib.app_paths import CACHE_DIR_ENV, cache_dir
 
 
 def spracherwerb_cache_dir() -> Optional[str]:

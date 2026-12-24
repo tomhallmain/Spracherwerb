@@ -25,7 +25,7 @@ def test_config_and_cache_use_per_test_directories(tmp_path):
 
 
 def test_user_file_locations_are_per_test(tmp_path):
-    from utils import app_paths
+    from lib import app_paths
 
     assert app_paths.app_data_dir() == str(tmp_path / "app_data")
     assert app_paths.configs_dir() == str(tmp_path / "configs")
@@ -35,7 +35,7 @@ def test_user_file_locations_are_per_test(tmp_path):
 
 @pytest.mark.parametrize("unset", ["SPRACHERWERB_CONFIGS_DIR", "SPRACHERWERB_CACHE_DIR"])
 def test_a_missing_override_still_stays_in_the_test_tree(tmp_path, monkeypatch, unset):
-    from utils import app_paths
+    from lib import app_paths
 
     monkeypatch.delenv(unset)
     assert app_paths.configs_dir().startswith(str(tmp_path))
@@ -43,7 +43,7 @@ def test_a_missing_override_still_stays_in_the_test_tree(tmp_path, monkeypatch, 
 
 
 def test_the_move_out_of_the_repo_cannot_reach_the_real_one():
-    from utils import app_paths
+    from lib import app_paths
 
     assert not os.path.exists(app_paths.REPO_ROOT)
     assert app_paths.REPO_ROOT != app_paths.RESOURCE_ROOT
@@ -139,7 +139,7 @@ def default_blacklist_outside_tests():
 
 def test_the_shipped_blacklist_is_out_of_reach_outside_tests_too(default_blacklist_outside_tests, tmp_path):
     from library_data import blacklist
-    from utils.app_paths import RESOURCE_ROOT
+    from lib.app_paths import RESOURCE_ROOT
 
     assert not default_blacklist_outside_tests.startswith(RESOURCE_ROOT)
     assert blacklist.DEFAULT_BLACKLIST_FILE.startswith(str(tmp_path))
@@ -164,7 +164,7 @@ def test_blacklist_changes_do_not_reach_the_next_test(_run):
 def test_blacklist_writes_stay_in_the_test_tree(tmp_path):
     from library_data import blacklist
     from utils.app_info_cache import app_info_cache
-    from utils.app_paths import resource_path
+    from lib.app_paths import resource_path
 
     with open(resource_path("library_data", "data", "blacklist_default.enc"), "rb") as handle:
         shipped = handle.read()
@@ -180,8 +180,8 @@ def test_blacklist_writes_stay_in_the_test_tree(tmp_path):
 
 
 def test_encryption_keys_and_their_backup_stay_in_the_test_tree(tmp_path):
-    from utils.encryptor import default_key_backup_path, key_store_path
-    from utils.globals import AppInfo
+    from lib.encryptor import default_key_backup_path, key_store_path
+    from lib.app_info import AppInfo
 
     for path in (key_store_path, default_key_backup_path):
         assert str(path(AppInfo.SERVICE_NAME, AppInfo.APP_IDENTIFIER)).startswith(str(tmp_path))
@@ -243,7 +243,7 @@ def test_logs_go_to_the_test_tree():
 
 def test_cache_path_instance_assignment_overrides(tmp_path):
     """Tests redirect one client's cache by assigning on the instance."""
-    from utils.cache_paths import CachePath
+    from lib.cache_paths import CachePath
 
     class Client:
         CACHE_DIR = CachePath("client")

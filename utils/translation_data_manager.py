@@ -6,9 +6,9 @@ import appdirs
 from collections import defaultdict
 
 from utils.config import config
-from utils.cache_paths import spracherwerb_cache_dir
-from utils.logging_setup import get_logger
-from utils.utils import Utils
+from lib.cache_paths import spracherwerb_cache_dir
+from lib.logging_setup import get_logger
+from lib.utils import Utils
 
 logger = get_logger("translation_data_manager")
 

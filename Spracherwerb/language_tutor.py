@@ -7,9 +7,9 @@ import time
 
 from tts.speakers import speakers
 from utils.config import config
-from utils.utils import Utils
-from utils.translations import _
-from utils.logging_setup import get_logger
+from lib.utils import Utils
+from lib.translations import _
+from lib.logging_setup import get_logger
 
 logger = get_logger(__name__)
 

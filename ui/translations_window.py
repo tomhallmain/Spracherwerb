@@ -11,8 +11,9 @@ from datetime import datetime
 from lib.multi_display import SmartWindow
 from utils.app_info_cache import app_info_cache
 from utils.config import config
-from utils.globals import Language, TranslationSortOrder
-from utils.translations import _
+from lib.language import Language
+from utils.globals import TranslationSortOrder
+from lib.translations import _
 from utils.translation_data_manager import TranslationDataManager
 from utils import translation_import
 from utils import translation_listing

@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from typing import List, Dict, Optional, Any
 import time
 
-from utils.utils import Utils
-from utils.logging_setup import get_logger
+from lib.utils import Utils
+from lib.logging_setup import get_logger
 from .learning_spot_profile import LearningSpot, LearningSpotProfile
 from .learning_memory import LearningMemory
 from .activity_types import ActivityType
-from utils.translations import _
+from lib.translations import _
 
 logger = get_logger(__name__)
 @dataclass

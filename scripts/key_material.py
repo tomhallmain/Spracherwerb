@@ -12,7 +12,7 @@ before the report is printed.
 ``backup`` writes a full copy, passphrase included, for the cases automatic
 backup cannot cover: seeding a new machine, or capturing state before a
 change. Routine backups are taken whenever the key store is written (see
-AUTO_BACKUP_KEY_STORE in utils/encryptor.py).
+AUTO_BACKUP_KEY_STORE in lib/encryptor.py).
 
 Usage:
   python scripts/key_material.py                       # status
@@ -34,8 +34,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from utils.globals import AppInfo  # noqa: E402
-from utils.encryptor import (  # noqa: E402
+from lib.app_info import AppInfo  # noqa: E402
+from lib.encryptor import (  # noqa: E402
     AUTO_BACKUP_KEY_STORE,
     CACHE_DIR_ENV_VAR,
     ENCRYPTOR_TYPE_KEY,
@@ -213,7 +213,7 @@ def cmd_backup(args: argparse.Namespace) -> int:
             print(f"  {path}")
         print(
             "\nEach contains the keychain passphrase in the clear. Restore with:\n"
-            "  from utils.encryptor import import_key_material\n"
+            "  from lib.encryptor import import_key_material\n"
             "  import_key_material(json.load(open(<path>)))"
         )
     return 0

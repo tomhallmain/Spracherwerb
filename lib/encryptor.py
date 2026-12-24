@@ -45,7 +45,7 @@ KEY_STORE_VERSION = 1
 _KEY_STORE_FILENAME = "key_store.json"
 
 #: Redirects the whole key store, so a test or a packaged install can point it
-#: somewhere else. The same variable utils/cache_paths.py resolves for the rest
+#: somewhere else. The same variable lib/cache_paths.py resolves for the rest
 #: of the app; named here so this module needs nothing from the application.
 CACHE_DIR_ENV_VAR = "SPRACHERWERB_CACHE_DIR"
 
@@ -74,7 +74,7 @@ def _host_util(method_name: str):
     method later, and so tests can substitute one.
     """
     try:
-        from utils.utils import Utils
+        from lib.utils import Utils
         return getattr(Utils, method_name)
     except (ImportError, AttributeError):
         return None

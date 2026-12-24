@@ -2,8 +2,7 @@
 Detect and fix VLC's stale plugin cache (avoids libvlc 'stale plugins cache' errors).
 
 Opt out: set ``SPRACHERWERB_SKIP_VLC_PLUGIN_CACHE_FIX=1`` (or legacy
-``MUSE_SKIP_VLC_PLUGIN_CACHE_FIX=1``), or set ``auto_fix_vlc_plugin_cache`` to
-false in config.json.
+``MUSE_SKIP_VLC_PLUGIN_CACHE_FIX=1``), or pass ``enabled=False``.
 """
 
 from __future__ import annotations
@@ -168,25 +167,23 @@ def _regenerate_unix(cache_gen: Path, plugins_dir: Path) -> bool:
     return False
 
 
-def _config_allows_fix() -> bool:
+def _environment_allows_fix() -> bool:
     for env_name in ("SPRACHERWERB_SKIP_VLC_PLUGIN_CACHE_FIX", "MUSE_SKIP_VLC_PLUGIN_CACHE_FIX"):
         skip = os.environ.get(env_name, "").strip().lower()
         if skip in ("1", "true", "yes", "on"):
             return False
-    try:
-        from utils.config import config
-
-        return bool(getattr(config, "auto_fix_vlc_plugin_cache", True))
-    except Exception:
-        return True
+    return True
 
 
 _ensure_ran = False
 _ensure_lock = threading.Lock()
 
 
-def ensure_vlc_plugin_cache_if_stale() -> None:
-    """If the VLC plugin cache appears stale, run vlc-cache-gen once per process."""
+def ensure_vlc_plugin_cache_if_stale(enabled: bool = True) -> None:
+    """If the VLC plugin cache appears stale, run vlc-cache-gen once per process.
+
+    A call with *enabled* false counts as that one run.
+    """
     global _ensure_ran
     if _ensure_ran:
         return
@@ -194,8 +191,8 @@ def ensure_vlc_plugin_cache_if_stale() -> None:
         if _ensure_ran:
             return
         try:
-            if not _config_allows_fix():
-                logger.debug("VLC plugin cache auto-fix skipped (config or env).")
+            if not enabled or not _environment_allows_fix():
+                logger.debug("VLC plugin cache auto-fix skipped (caller or env).")
                 return
 
             vlc_bin, plugins_dir = find_vlc_paths()

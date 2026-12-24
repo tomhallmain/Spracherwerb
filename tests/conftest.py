@@ -109,7 +109,7 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     # another's read. The fake keyring is emptied for the same reason: each test
     # gets a fresh cache directory, and a passphrase left behind by an earlier
     # test would look like "keys existed here once" and block key generation.
-    from utils.encryptor import clear_key_store_cache
+    from lib.encryptor import clear_key_store_cache
 
     clear_key_store_cache()
     _bootstrap_mod.install_fake_keyring().clear()
@@ -173,7 +173,7 @@ def temp_cache_dir():
 
 @pytest.fixture(scope="session")
 def mock_llm():
-    from extensions.llm_adapter import LLM
+    from Spracherwerb.llm.llm_adapter import LLM
     from utils.config import config
 
     return LLM.from_config(config)

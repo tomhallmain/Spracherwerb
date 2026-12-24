@@ -4,7 +4,7 @@ import logging
 
 from extensions.gutenberg import Gutenberg
 from extensions.languagetool import LanguageTool
-from extensions.llm_adapter import LLM
+from Spracherwerb.llm.llm_adapter import LLM
 from extensions.teikr_client import TeikrClient
 from extensions.wordreference import WordReference
 from utils.config import config
@@ -26,6 +26,16 @@ def _text_to_speak(result) -> str:
     return result.text_response if result.voice_text is None else result.voice_text
 
 
+def _teikr_client_from_config() -> TeikrClient:
+    return TeikrClient(
+        config.server_host,
+        config.server_port,
+        config.server_password,
+        client_id=config.teikr_client_id,
+        debug=config.debug,
+    )
+
+
 class LearningEngine:
     """Routes learning activities to registered module implementations."""
 
@@ -42,7 +52,7 @@ class LearningEngine:
         self.vocabulary_pool = vocabulary_pool or VocabularyPool()
         self.voice = Voice()
         self.prompter = Prompter()
-        self.teikr_client = TeikrClient()
+        self.teikr_client = _teikr_client_from_config()
         # Owns the generation worker for this session. Modules hand it requests
         # rather than calling teikr_client directly, so a slow picture holds up at
         # most the item being asked about.

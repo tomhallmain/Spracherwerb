@@ -1,7 +1,7 @@
 import pytest
 
 from tts.text_cleaner_ruleset import NumberToWordsConverter, TextCleanerRuleset
-from utils.translations import I18N
+from lib.translations import I18N
 
 
 class TestNumberToWordsConverter:

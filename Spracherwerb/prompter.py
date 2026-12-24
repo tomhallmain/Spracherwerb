@@ -4,7 +4,7 @@ import os
 from utils.app_info_cache import app_info_cache
 from utils.config import config
 from utils.globals import Topic
-from utils.translations import _, get_english_language_name
+from lib.translations import _, get_english_language_name
 
 
 class Prompter:

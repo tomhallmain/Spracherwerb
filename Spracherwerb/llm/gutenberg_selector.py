@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from extensions.llm import LLMResponseException
-from extensions.llm_adapter import LLM, LLMResult
+from Spracherwerb.llm.llm_adapter import LLM, LLMResult
 from extensions.gutenberg import Gutenberg, GutenbergBook
 from utils.config import config
 

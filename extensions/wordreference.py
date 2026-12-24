@@ -18,9 +18,9 @@ from urllib.parse import quote
 import requests
 from bs4 import BeautifulSoup, Tag
 
-from utils.cache_paths import CachePath
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.cache_paths import CachePath
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger(__name__)
 

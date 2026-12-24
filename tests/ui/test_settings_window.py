@@ -12,7 +12,7 @@ import ui.settings_window as settings_module
 from extensions.llm import HealthStatus, LLMResponseException
 from ui.settings_window import TTS_PROVIDERS, SettingsWindow
 from utils.config import Config, config
-from utils.translations import _
+from lib.translations import _
 
 _REMOTE = "https://api.example.com/v1"
 

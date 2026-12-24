@@ -5,7 +5,7 @@ import logging
 from .session_config import SessionConfig
 from .learning_engine import LearningEngine
 from .session_context import SessionContext, UserAction
-from utils.translations import _
+from lib.translations import _
 
 logger = logging.getLogger(__name__)
 

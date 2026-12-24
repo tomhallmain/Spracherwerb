@@ -4,13 +4,13 @@ import os
 import queue
 import threading
 import time
+from enum import Enum
 from multiprocessing.connection import Client
 from typing import Optional
 
-from utils.config import config
-from utils.globals import ImageGenerationType
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.app_info import AppInfo
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger("teikr_client")
 
@@ -20,11 +20,64 @@ _IMAGE_EXTENSIONS = ("png", "jpg", "jpeg", "webp")
 
 #: Name this application reports to Teikr. Shown there as the origin of any
 #: run this client starts, in the progress label and the runs window.
-CLIENT_NAME = "spracherwerb"
+CLIENT_NAME = AppInfo.APP_IDENTIFIER.lower()
 
 #: Teikr bounds an id it receives to 64 characters; anything past that is
 #: cut there rather than here, where it would go unnoticed.
 MAX_CLIENT_ID_LEN = 64
+
+
+class ImageGenerationType(Enum):
+    REDO_PROMPT = "redo_prompt"
+    TAKE_PROMPT = "take_prompt"
+    CONTROL_NET = "control_net"
+    IP_ADAPTER = "ip_adapter"
+    RENOISER = "renoiser"
+    IMG2IMG = "img2img"
+    IMAGE_EDIT = "image_edit"
+    LAST_SETTINGS = "last_settings"
+    CANCEL = "cancel"
+    REVERT_TO_SIMPLE_GEN = "revert_to_simple_gen"
+
+    def __str__(self):
+        return self.value
+
+    def get_text(self):
+        if self == ImageGenerationType.REDO_PROMPT:
+            return _("Redo Prompt")
+        elif self == ImageGenerationType.TAKE_PROMPT:
+            return _("Take Prompt")
+        elif self == ImageGenerationType.CONTROL_NET:
+            return _("Control Net")
+        elif self == ImageGenerationType.IP_ADAPTER:
+            return _("IP Adapter")
+        elif self == ImageGenerationType.RENOISER:
+            return _("Renoiser")
+        elif self == ImageGenerationType.IMG2IMG:
+            return _("Image to Image")
+        elif self == ImageGenerationType.IMAGE_EDIT:
+            return _("Image Edit")
+        elif self == ImageGenerationType.LAST_SETTINGS:
+            return _("Last Settings")
+        elif self == ImageGenerationType.CANCEL:
+            return _("Cancel")
+        elif self == ImageGenerationType.REVERT_TO_SIMPLE_GEN:
+            return _("Revert to Simple Generation")
+        raise Exception("Unhandled image generation type text: " + str(self))
+
+    @staticmethod
+    def get(name):
+        if isinstance(name, ImageGenerationType):
+            return name
+
+        for key, value in ImageGenerationType.__members__.items():
+            if value.name == name or value.value == name or value.get_text() == name:
+                return value
+        raise Exception(f"Not a valid image generation mode: {name}")
+
+    @staticmethod
+    def members():
+        return [value.name for key, value in ImageGenerationType.__members__.items()]
 
 
 def _default_client_id() -> str:
@@ -34,16 +87,12 @@ def _default_client_id() -> str:
     connection share one address -- so an id that is not sent is an origin that
     says nothing. Sending one is what makes that fallback irrelevant.
 
-    An explicit ``teikr_client_id`` in config wins. Otherwise the name is
-    qualified by a digest of this install's root, so a second copy on the same
+    The name is qualified by a digest of this install's root, so a second copy on the same
     machine reports something different while a restart of this one reports the
     same thing it did before. The PID is deliberately not part of it: a request
     staged by one session can be promoted in the next, and it should still be
     attributed to the same client when it is.
     """
-    configured = getattr(config, "teikr_client_id", None)
-    if configured:
-        return str(configured).strip()[:MAX_CLIENT_ID_LEN]
     # The repo root, not this module's directory: it lives in extensions/, and
     # a digest of that would change meaning if the module were ever moved.
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,17 +105,15 @@ class TeikrClient:
     COMMAND_CLOSE_CONNECTION = 'close connection'
     COMMAND_VALIDATE = 'validate'
 
-    def __init__(self, host=None, port=None, client_id=None):
-        # Resolved at call time rather than bound as a signature default: a
-        # default is evaluated once at import time, so it would never see a
-        # config swapped in afterwards. The test suite isolates config by
-        # sweeping every module-level `config` binding, and a signature
-        # default is not one of those, so it would be unreachable there.
-        self._host = host if host is not None else config.server_host
-        self._port = port if port is not None else config.server_port
+    def __init__(self, host: str, port: int, password: str,
+                 client_id: Optional[str] = None, debug: bool = False):
+        self._host = host
+        self._port = port
+        self._password = password
+        self._debug = debug
         # Resolved once per client rather than per message: it must not change
         # between the request that stages a run and the promotion that runs it.
-        self._client_id = client_id or _default_client_id()
+        self._client_id = str(client_id or "").strip()[:MAX_CLIENT_ID_LEN] or _default_client_id()
         self._conn = None
         self._request_queue = queue.Queue()
         self._worker_thread = None
@@ -85,7 +132,7 @@ class TeikrClient:
             try:
                 self._conn = Client(
                     (self._host, self._port),
-                    authkey=str.encode(config.server_password),
+                    authkey=str.encode(self._password),
                 )
                 logger.info("Started Teikr Client")
                 return
@@ -110,7 +157,7 @@ class TeikrClient:
         # has to carry it. A copy, so a caller's dict is not mutated behind it.
         if isinstance(msg, dict) and 'client_id' not in msg:
             msg = {**msg, 'client_id': self._client_id}
-        if config.debug:
+        if self._debug:
             logger.debug(f"Sending {msg} to Teikr")
         self._conn.send(msg)
         return self._conn.recv()
@@ -146,14 +193,13 @@ class TeikrClient:
                 pass  # close() logged it; the caller needs the validation error
             raise Exception(f'Failed to connect to Teikr: {e}')
 
-    @staticmethod
-    def is_reachable() -> bool:
+    def is_reachable(self) -> bool:
         """Return True if the Teikr server is up and responds to a validate command.
 
         Opens a fresh connection, sends the validate command, and closes cleanly.
         Never raises; all failures return False.
         """
-        client = TeikrClient()
+        client = TeikrClient(self._host, self._port, self._password, self._client_id, self._debug)
         try:
             client.start(max_retries=1)
             client.validate_connection()
@@ -431,7 +477,7 @@ class TeikrClient:
                     f'Teikr batch error: {resp["error"]}: {resp.get("data")}'
                 )
             count = resp.get('count', len(requests))
-            if config.debug:
+            if self._debug:
                 from collections import defaultdict
                 by_image = defaultdict(list)
                 for args in requests:

@@ -1,5 +1,5 @@
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger("job_queue")
 

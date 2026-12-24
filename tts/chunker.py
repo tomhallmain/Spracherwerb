@@ -2,8 +2,8 @@ import re
 
 from tts.text_cleaner_ruleset import TextCleanerRuleset
 from utils.config import config
-from utils.translations import _
-from utils.utils import Utils
+from lib.translations import _
+from lib.utils import Utils
 
 
 class Chunker:

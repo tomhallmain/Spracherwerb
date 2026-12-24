@@ -65,7 +65,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from extensions.wordreference import WordReference, WordReferenceError, WordReferenceResult  # noqa: E402
 from utils import translation_import  # noqa: E402
 from utils.config import config  # noqa: E402
-from utils.logging_setup import get_logger  # noqa: E402
+from lib.logging_setup import get_logger  # noqa: E402
 
 logger = get_logger('scripts.fetch_wordreference_translations')
 

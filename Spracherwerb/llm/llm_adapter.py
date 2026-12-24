@@ -19,9 +19,9 @@ from extensions.llm import (
 )
 from library_data.blacklist import Blacklist
 from utils.llm_config import get_llm_client
-from utils.logging_setup import get_logger
-from utils.translations import _
-from utils.utils import Utils
+from lib.logging_setup import get_logger
+from lib.translations import _
+from lib.utils import Utils
 
 logger = get_logger(__name__)
 

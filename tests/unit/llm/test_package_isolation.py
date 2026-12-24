@@ -1,8 +1,7 @@
-"""Guards that extensions.llm imports nothing from the application beyond
-logging and translations, so it can be shared with other projects.
+"""Guards that extensions.llm imports nothing from this repo beyond logging
+and translations, so it can be shared with other projects.
 
-Reads the imports from the source: importing any utils module runs
-utils/__init__.py, which itself loads much of the application.
+Reads the imports from the source, which also covers those inside functions.
 """
 
 import ast
@@ -13,7 +12,7 @@ import pytest
 
 _ROOT = Path(__file__).resolve().parents[3]
 _PACKAGE = _ROOT / "extensions" / "llm"
-_ALLOWED_MODULES = {"utils.logging_setup", "utils.translations"}
+_ALLOWED_MODULES = {"lib.logging_setup", "lib.translations"}
 _ALLOWED_THIRD_PARTY = {"PIL"}
 
 

@@ -20,5 +20,5 @@ library_data/prose_data/*
 library_data/wiki/*
 muse_memory
 temp*
-!utils/temp_dir.py
+!lib/temp_dir.py
 tts_output/*

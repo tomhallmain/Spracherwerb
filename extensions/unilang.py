@@ -9,9 +9,9 @@ from bs4 import BeautifulSoup
 import re
 import os
 
-from utils.cache_paths import CachePath, resolve_cache_file
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.cache_paths import CachePath, resolve_cache_file
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger(__name__)
 

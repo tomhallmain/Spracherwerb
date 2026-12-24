@@ -15,12 +15,12 @@ from ui.translations_window import TranslationsWindow
 from ui.app_style import AppStyle
 from ui.app_actions import AppActions
 from utils.app_info_cache import app_info_cache
-from utils.translations import _
+from lib.translations import _
 
 
 class MainWindow(SmartMainWindow):
     def __init__(self):
-        super().__init__(restore_geometry=True)
+        super().__init__(geometry_store=app_info_cache)
         self.setWindowTitle("Spracherwerb")
         self.setMinimumSize(1200, 800)
         
@@ -168,13 +168,13 @@ class MainWindow(SmartMainWindow):
         try:
             self.media_frame.release_media()
         except Exception as e:
-            from utils.logging_setup import get_logger
+            from lib.logging_setup import get_logger
             get_logger(__name__).error(_("Error releasing media frame on close: {0}").format(e))
         # Then persist the cache (including the position_data just saved by parent)
         try:
             app_info_cache.store()
         except Exception as e:
-            from utils.logging_setup import get_logger
+            from lib.logging_setup import get_logger
             logger = get_logger(__name__)
             logger.error(_("Error storing app_info_cache on window close: {0}").format(e))
 
@@ -184,7 +184,7 @@ if __name__ == "__main__":
     try:
         app_info_cache.load()
     except Exception as e:
-        from utils.logging_setup import get_logger
+        from lib.logging_setup import get_logger
         logger = get_logger(__name__)
         logger.warning(_("Error loading app_info_cache at startup: {0}").format(e))
     
@@ -195,7 +195,7 @@ if __name__ == "__main__":
         try:
             app_info_cache.store()
         except Exception as e:
-            from utils.logging_setup import get_logger
+            from lib.logging_setup import get_logger
             logger = get_logger(__name__)
             logger.error(_("Error storing app_info_cache on application quit: {0}").format(e))
     

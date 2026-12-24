@@ -1,17 +1,7 @@
 from enum import Enum
 import os
 
-from utils.translations import _
-
-
-class AppInfo:
-    SERVICE_NAME = "MyPersonalApplicationsService"
-    APP_IDENTIFIER = "Spracherwerb"
-    #: Identifiers this app has used before. Key material is filed per
-    #: identifier, so a rename orphans the old keys and everything encrypted
-    #: under them -- an old name listed here keeps scripts/key_material.py
-    #: reporting and backing it up.
-    LEGACY_APP_IDENTIFIERS = ()
+from lib.translations import _
 
 
 class Globals:
@@ -26,62 +16,6 @@ class Globals:
     @classmethod
     def set_volume(cls, volume=60):
         cls.DEFAULT_VOLUME_THRESHOLD = int(volume)
-
-class Language(Enum):
-    """Supported languages with ISO 639-1 language codes as values."""
-    ENGLISH = "en"
-    GERMAN = "de"
-    FRENCH = "fr"
-    SPANISH = "es"
-    ITALIAN = "it"
-    LATIN = "la"
-    
-    @classmethod
-    def get_all_codes(cls):
-        """Get a list of all language codes."""
-        return [lang.value for lang in cls]
-    
-    @classmethod
-    def from_code(cls, code):
-        """Get Language enum member from language code."""
-        for lang in cls:
-            if lang.value == code:
-                return lang
-        return None
-    
-    @classmethod
-    def is_supported(cls, code):
-        """Check if a language code is supported."""
-        return cls.from_code(code) is not None
-    
-    @classmethod
-    def get_language_name(cls, lang_code):
-        """Convert a language code to its display name in the current locale."""
-        # Map language codes to their display names
-        lang_name_map = {
-            cls.ENGLISH.value: _("English"),
-            cls.GERMAN.value: _("German"),
-            cls.FRENCH.value: _("French"),
-            cls.SPANISH.value: _("Spanish"),
-            cls.ITALIAN.value: _("Italian"),
-            cls.LATIN.value: _("Latin"),
-        }
-        
-        return lang_name_map.get(lang_code, lang_code)  # Return the code if no translation is available
-    
-    @classmethod
-    def get_language_code(cls, lang_name):
-        """Convert a language name to its language code."""
-        # Create a mapping of translated names to codes
-        lang_map = {
-            _("English"): cls.ENGLISH.value,
-            _("German"): cls.GERMAN.value,
-            _("French"): cls.FRENCH.value,
-            _("Spanish"): cls.SPANISH.value,
-            _("Italian"): cls.ITALIAN.value,
-            _("Latin"): cls.LATIN.value,
-        }
-        return lang_map.get(lang_name, lang_name)  # Return the code if found, otherwise return the input
 
 
 class TranslationSortOrder(Enum):
@@ -251,58 +185,3 @@ class Topic(Enum):
         if self == Topic.HACKERNEWS:
             return "news"
         return str(self.value)
-
-
-class ImageGenerationType(Enum):
-    REDO_PROMPT = "redo_prompt"
-    TAKE_PROMPT = "take_prompt"
-    CONTROL_NET = "control_net"
-    IP_ADAPTER = "ip_adapter"
-    RENOISER = "renoiser"
-    IMG2IMG = "img2img"
-    IMAGE_EDIT = "image_edit"
-    LAST_SETTINGS = "last_settings"
-    CANCEL = "cancel"
-    REVERT_TO_SIMPLE_GEN = "revert_to_simple_gen"
-
-    def __str__(self):
-        return self.value
-
-    def get_text(self):
-        if self == ImageGenerationType.REDO_PROMPT:
-            return _("Redo Prompt")
-        elif self == ImageGenerationType.TAKE_PROMPT:
-            return _("Take Prompt")
-        elif self == ImageGenerationType.CONTROL_NET:
-            return _("Control Net")
-        elif self == ImageGenerationType.IP_ADAPTER:
-            return _("IP Adapter")
-        elif self == ImageGenerationType.RENOISER:
-            return _("Renoiser")
-        elif self == ImageGenerationType.IMG2IMG:
-            return _("Image to Image")
-        elif self == ImageGenerationType.IMAGE_EDIT:
-            return _("Image Edit")
-        elif self == ImageGenerationType.LAST_SETTINGS:
-            return _("Last Settings")
-        elif self == ImageGenerationType.CANCEL:
-            return _("Cancel")
-        elif self == ImageGenerationType.REVERT_TO_SIMPLE_GEN:
-            return _("Revert to Simple Generation")
-        raise Exception("Unhandled image generation type text: " + str(self))
-
-    @staticmethod
-    def get(name):
-        if isinstance(name, ImageGenerationType):
-            return name
-
-        for key, value in ImageGenerationType.__members__.items():
-            if value.name == name or value.value == name or value.get_text() == name:
-                return value
-        raise Exception(f"Not a valid image generation mode: {name}")
-
-    @staticmethod
-    def members():
-        return [value.name for key, value in ImageGenerationType.__members__.items()]
-
-

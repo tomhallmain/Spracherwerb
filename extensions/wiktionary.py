@@ -7,10 +7,10 @@ import json
 import time
 import re
 
-from utils.globals import AppInfo
-from utils.cache_paths import CachePath
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.app_info import AppInfo
+from lib.cache_paths import CachePath
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger(__name__)
 

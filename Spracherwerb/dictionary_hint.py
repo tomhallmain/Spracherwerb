@@ -12,7 +12,7 @@ import logging
 from typing import Any, Optional
 
 from utils import translation_import
-from utils.translations import _
+from lib.translations import _
 
 logger = logging.getLogger(__name__)
 

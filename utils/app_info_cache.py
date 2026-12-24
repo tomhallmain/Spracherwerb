@@ -5,11 +5,11 @@ import shutil
 import threading
 
 from lib.position_data import PositionData
-from utils.cache_paths import resolve_cache_file
-from utils.globals import AppInfo
-from utils.encryptor import encrypt_data_to_file, decrypt_data_from_file
-from utils.logging_setup import get_logger
-from utils.translations import _
+from lib.cache_paths import resolve_cache_file
+from lib.app_info import AppInfo
+from lib.encryptor import encrypt_data_to_file, decrypt_data_from_file
+from lib.logging_setup import get_logger
+from lib.translations import _
 
 logger = get_logger(__name__)
 

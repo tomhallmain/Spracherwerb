@@ -1,4 +1,4 @@
-"""Tests for extensions/llm_adapter.py, against a scripted fake backend."""
+"""Tests for Spracherwerb/llm/llm_adapter.py, against a scripted fake backend."""
 
 from types import SimpleNamespace
 
@@ -8,7 +8,7 @@ from Spracherwerb.llm_turn import ask_llm
 from extensions.llm import LLMClient, LLMResponseException, LLMSettings, Message
 from extensions.llm.client import FAILURE_THRESHOLD, THINKING_MODEL_MIN_TIMEOUT
 from extensions.llm.types import Delta, Final
-from extensions.llm_adapter import _CUT_OFF_NOTE, LLM, speakable_text
+from Spracherwerb.llm.llm_adapter import _CUT_OFF_NOTE, LLM, speakable_text
 from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
 from llm_fakes import FakeBackend, text_script
 

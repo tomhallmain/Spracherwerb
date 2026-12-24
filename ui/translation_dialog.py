@@ -5,8 +5,8 @@ from PySide6.QtGui import QKeyEvent
 import traceback
 
 from utils.config import config
-from utils.globals import Language
-from utils.translations import _
+from lib.language import Language
+from lib.translations import _
 from utils import translation_import
 from extensions.wordreference import WordReference, WordReferenceError
 

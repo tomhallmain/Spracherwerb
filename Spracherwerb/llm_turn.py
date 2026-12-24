@@ -9,7 +9,7 @@ TTS).
 
 import logging
 from typing import Any, Optional, Tuple
-from utils.translations import _
+from lib.translations import _
 
 logger = logging.getLogger(__name__)
 
