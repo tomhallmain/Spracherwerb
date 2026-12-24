@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Any
 from enum import Enum, auto
 
-from utils.config import config
+from Spracherwerb.config import config
 
 
 class SessionType(Enum):

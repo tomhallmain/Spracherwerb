@@ -6,11 +6,11 @@ duplicates are found across all of them, ``--write-normalized`` writes the
 consolidated result, and the report names each line by its original file.
 
 Plain-text imports (``.txt``, one entry per line) go through
-``utils.translation_import.lines_to_row_dicts``, which silently drops any line
+``Spracherwerb.vocabulary.translation_import.lines_to_row_dicts``, which silently drops any line
 ``split_translation_line`` can't parse -- no dash, a multi-line dictionary
 paste split across several dash-less lines, etc. Those lines simply never
 reach the app's duplicate/merge handling (``merge_rows_by_target`` /
-``index_existing_by_target`` in ``utils/translation_import.py``), so they are
+``index_existing_by_target`` in ``Spracherwerb/vocabulary/translation_import.py``), so they are
 lost with no warning in the "Import Complete" summary.
 
 This script re-parses a file with the same helpers the app uses, so its
@@ -70,8 +70,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from utils import translation_import  # noqa: E402
-from utils.config import config  # noqa: E402
+from Spracherwerb.vocabulary import translation_import  # noqa: E402
+from Spracherwerb.config import config  # noqa: E402
 
 # Heuristic only: flags candidates for manual review, not a verdict. Function
 # words or letters of the target language on the source side can mean the

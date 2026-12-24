@@ -1,6 +1,6 @@
 import pytest
 
-from utils import translation_listing
+from Spracherwerb.vocabulary import translation_listing
 
 
 class TestComputeSearchMatches:

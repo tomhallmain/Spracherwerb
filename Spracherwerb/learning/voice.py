@@ -3,7 +3,7 @@ import traceback
 
 from typing import Optional
 
-from utils.config import config as app_config
+from Spracherwerb.config import config as app_config
 from lib.logging_setup import get_logger
 from lib.translations import _
 

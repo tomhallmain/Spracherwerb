@@ -75,9 +75,9 @@ def get_provider(tts_config: Any) -> BaseTTSProvider:
     *tts_config* is a TTSConfig instance.  Uses Any to avoid a circular import
     (TTSConfig lives in tts.tts_runner which imports from this package).
     Provider-specific settings (voice, model paths) are read from
-    utils.config.config so TTSConfig itself stays minimal.
+    Spracherwerb.config.config so TTSConfig itself stays minimal.
     """
-    from utils.config import config as app_config
+    from Spracherwerb.config import config as app_config
 
     provider_type = getattr(tts_config, "provider", TTSProviderType.COQUI)
 

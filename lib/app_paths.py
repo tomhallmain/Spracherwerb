@@ -8,7 +8,7 @@ relocate one part. Shipped read-only files resolve through resource_path().
 
 User files found in the repo move in when configs_dir() or cache_dir() is first
 called. An existing file is never overwritten, and nothing moves while an
-override is set. Imports nothing from ``utils`` at load time: the logger
+override is set. Imports nothing else from ``lib`` at load time: the logger
 resolves its directory here.
 """
 

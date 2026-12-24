@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox
 import ui.settings_window as settings_module
 from extensions.llm import HealthStatus, LLMResponseException
 from ui.settings_window import TTS_PROVIDERS, SettingsWindow
-from utils.config import Config, config
+from Spracherwerb.config import Config, config
 from lib.translations import _
 
 _REMOTE = "https://api.example.com/v1"

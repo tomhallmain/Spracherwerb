@@ -1,4 +1,4 @@
-"""Tests for utils/llm_secrets.py, with a dict in place of the encrypted
+"""Tests for Spracherwerb/llm/llm_secrets.py, with a dict in place of the encrypted
 store. The config file is the per-test copy."""
 
 import json
@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from utils import llm_secrets
-from utils.config import config
-from utils.llm_secrets import get_llm_api_key, set_llm_api_key
+from Spracherwerb.llm import llm_secrets
+from Spracherwerb.config import config
+from Spracherwerb.llm.llm_secrets import get_llm_api_key, set_llm_api_key
 
 
 @pytest.fixture(autouse=True)

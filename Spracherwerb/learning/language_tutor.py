@@ -6,7 +6,7 @@ from pathlib import Path
 import time
 
 from tts.speakers import speakers
-from utils.config import config
+from Spracherwerb.config import config
 from lib.utils import Utils
 from lib.translations import _
 from lib.logging_setup import get_logger

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resolve '***' placeholders in a needs-translations import file via WordReference.
 
-``target - source`` entry per line (the same format ``utils.translation_import``
+``target - source`` entry per line (the same format ``Spracherwerb.vocabulary.translation_import``
 and the app's plain-text importer already use), where unresolved entries have
 ``***`` in place of the source text.
 
@@ -63,8 +63,8 @@ from typing import Callable, Dict, List, Optional, Set, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from extensions.wordreference import WordReference, WordReferenceError, WordReferenceResult  # noqa: E402
-from utils import translation_import  # noqa: E402
-from utils.config import config  # noqa: E402
+from Spracherwerb.vocabulary import translation_import  # noqa: E402
+from Spracherwerb.config import config  # noqa: E402
 from lib.logging_setup import get_logger  # noqa: E402
 
 logger = get_logger('scripts.fetch_wordreference_translations')

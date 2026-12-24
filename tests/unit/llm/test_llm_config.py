@@ -1,11 +1,11 @@
-"""Tests for utils/llm_config.py, with a stand-in config object."""
+"""Tests for Spracherwerb/llm/llm_config.py, with a stand-in config object."""
 
 from types import SimpleNamespace
 
 import pytest
 
 from extensions.llm import LLMUnavailable
-from utils.llm_config import USER_AGENT, get_llm_client, llm_settings_from_config
+from Spracherwerb.llm.llm_config import USER_AGENT, get_llm_client, llm_settings_from_config
 
 
 def _config(**overrides):

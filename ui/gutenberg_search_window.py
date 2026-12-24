@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, Signal, Slot
 
 from ui.base_window import BaseWindow
 from extensions.gutenberg import Gutenberg, GutenbergBook
-from utils.config import config
+from Spracherwerb.config import config
 from lib.translations import _
 
 

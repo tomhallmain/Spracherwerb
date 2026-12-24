@@ -2,7 +2,7 @@
 
 import pytest
 from extensions.wikimedia_commons import WikimediaCommons, MediaItem
-from utils.config import config
+from Spracherwerb.config import config
 
 # Calls a live external service; deselected unless you run with -m network.
 pytestmark = pytest.mark.network

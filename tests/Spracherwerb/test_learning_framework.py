@@ -9,8 +9,8 @@ from Spracherwerb.learning.learning_engine import LearningEngine
 from Spracherwerb.learning.session_config import SessionConfig
 from Spracherwerb.learning.session_context import SessionContext
 from Spracherwerb.learning.stub_learning_module import StubLearningModule
-from utils.config import config
-from utils.vocabulary_pool import VocabularyPool
+from Spracherwerb.config import config
+from Spracherwerb.learning.vocabulary_pool import VocabularyPool
 
 
 @pytest.fixture(autouse=True)

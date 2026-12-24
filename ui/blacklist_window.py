@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from lib.multi_display import SmartWindow
-from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
+from Spracherwerb.blacklist import Blacklist, BlacklistItem, BlacklistMode
 from ui.app_style import AppStyle
 from lib.logging_setup import get_logger
 from lib.translations import _, mark_for_translation

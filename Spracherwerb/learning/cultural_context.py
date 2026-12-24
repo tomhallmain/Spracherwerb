@@ -15,7 +15,7 @@ import logging
 import random
 from typing import Any, Dict
 
-from utils import translation_import
+from Spracherwerb.vocabulary import translation_import
 from lib.language import Language
 from lib.translations import _
 

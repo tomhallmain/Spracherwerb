@@ -5,7 +5,7 @@ from pathlib import Path
 import appdirs
 from collections import defaultdict
 
-from utils.config import config
+from Spracherwerb.config import config
 from lib.cache_paths import spracherwerb_cache_dir
 from lib.logging_setup import get_logger
 from lib.utils import Utils

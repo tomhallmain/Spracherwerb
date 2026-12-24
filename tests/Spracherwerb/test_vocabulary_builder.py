@@ -26,7 +26,7 @@ def clean_learning_memory():
 
 
 class FakeVocabularyPool:
-    """Stand-in for utils.vocabulary_pool.VocabularyPool that skips TranslationDataManager."""
+    """Stand-in for Spracherwerb.learning.vocabulary_pool.VocabularyPool that skips TranslationDataManager."""
 
     def __init__(self, entries, session_limit=20):
         self._entries = entries

@@ -3,7 +3,7 @@ import time
 from typing import Optional, Dict, Any, List, Tuple
 from dataclasses import dataclass
 
-from utils.config import config
+from Spracherwerb.config import config
 from lib.translations import _
 from lib.logging_setup import get_logger
 

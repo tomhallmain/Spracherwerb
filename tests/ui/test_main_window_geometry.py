@@ -46,7 +46,7 @@ def test_a_window_without_a_store_opens_and_closes(qapp):
 
 
 def test_the_app_cache_can_be_the_store():
-    from utils.app_info_cache import app_info_cache
+    from Spracherwerb.persistence.app_info_cache import app_info_cache
 
     for name in ("get_display_position", "set_display_position", "set_virtual_screen_info", "store"):
         assert callable(getattr(app_info_cache, name))

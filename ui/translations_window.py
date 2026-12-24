@@ -9,14 +9,14 @@ import os
 from datetime import datetime
 
 from lib.multi_display import SmartWindow
-from utils.app_info_cache import app_info_cache
-from utils.config import config
+from Spracherwerb.persistence.app_info_cache import app_info_cache
+from Spracherwerb.config import config
 from lib.language import Language
-from utils.globals import TranslationSortOrder
+from Spracherwerb.globals import TranslationSortOrder
 from lib.translations import _
-from utils.translation_data_manager import TranslationDataManager
-from utils import translation_import
-from utils import translation_listing
+from Spracherwerb.vocabulary.translation_data_manager import TranslationDataManager
+from Spracherwerb.vocabulary import translation_import
+from Spracherwerb.vocabulary import translation_listing
 from ui.translation_dialog import TranslationDialog
 
 

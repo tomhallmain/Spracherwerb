@@ -3,7 +3,7 @@ from enum import Enum, auto
 from typing import Optional, List, Dict, Any
 import time
 
-from utils.config import config
+from Spracherwerb.config import config
 from lib.translations import _
 
 

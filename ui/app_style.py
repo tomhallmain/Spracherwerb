@@ -1,6 +1,6 @@
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtCore import Qt
-from utils.config import config
+from Spracherwerb.config import config
 
 class AppStyle:
     """Application-wide styling configuration for PySide6"""

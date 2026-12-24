@@ -16,7 +16,7 @@ import random
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from utils import translation_import
+from Spracherwerb.vocabulary import translation_import
 from lib.cache_paths import resolve_cache_subdir
 from lib.language import Language
 from lib.translations import _

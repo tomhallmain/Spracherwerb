@@ -2,7 +2,7 @@
 Test environment bootstrap (cache/config paths, offscreen Qt, fake keyring).
 
 Called at import time from ``tests/conftest.py`` and nested ``conftest.py`` files
-so env vars exist before ``utils`` singletons load. Safe to call multiple times;
+so env vars exist before the app singletons load. Safe to call multiple times;
 only the first call creates temp dirs. The directories are assigned even when
 the shell already defines them, since an inherited value could be a real one.
 """
@@ -186,8 +186,25 @@ def apply() -> None:
     importlib.import_module("lib.app_paths").REPO_ROOT = os.path.join(_cleanup_tmp, "no_repo")
     # The one shipped file the app can write. Pinned here too for code running
     # outside a test: session fixtures, and threads that outlive their test.
-    importlib.import_module("library_data.blacklist").DEFAULT_BLACKLIST_FILE = os.path.join(
+    importlib.import_module("Spracherwerb.blacklist").DEFAULT_BLACKLIST_FILE = os.path.join(
         _cleanup_tmp, "blacklist_default.enc")
+    _load_singletons()
+
+
+def _load_singletons() -> None:
+    """Create the config and cache singletons now, and stop the run if either
+    is outside the throwaway tree.
+
+    Loading them here also settles where their log output goes. A logger keeps
+    the stderr it finds at first import, and pytest does not capture output
+    while it imports the conftest files of subfolders: a logger created there
+    can print into the test report for the rest of the run.
+    """
+    config = importlib.import_module("Spracherwerb.config").config
+    cache = importlib.import_module("Spracherwerb.persistence.app_info_cache").app_info_cache
+    for path in (config.config_path, cache._cache_loc, cache._json_loc):
+        if not os.path.abspath(path).startswith(os.path.abspath(_cleanup_tmp) + os.sep):
+            raise RuntimeError(f"Tests would use a file outside the test tree: {path}")
 
 
 def project_root() -> str:

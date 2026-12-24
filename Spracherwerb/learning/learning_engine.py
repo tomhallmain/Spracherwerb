@@ -7,13 +7,13 @@ from extensions.languagetool import LanguageTool
 from Spracherwerb.llm.llm_adapter import LLM
 from extensions.teikr_client import TeikrClient
 from extensions.wordreference import WordReference
-from utils.config import config
-from utils.vocabulary_pool import VocabularyPool
+from Spracherwerb.config import config
 
 from .activity_registry import ActivityRegistry
 from .activity_results import ModuleServices
 from .activity_types import ActivityType
 from .media_generation import MediaGenerationService
+from .vocabulary_pool import VocabularyPool
 from .voice import Voice
 from .prompter import Prompter
 from .session_context import SessionContext, UserAction

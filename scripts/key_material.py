@@ -4,10 +4,8 @@ Inspect or back up this application's encryption key material.
 ``status`` (the default) prints no secrets -- it reports presence, location
 and freshness so you can answer "where is it, has the migration finished, and
 is my off-drive backup current?" without opening anything that contains a key.
-It does not write key material itself, but importing the app's ``utils``
-package builds the AppInfoCache singleton, which decrypts the real cache; on a
-machine that has not migrated yet, that first decrypt completes the migration
-before the report is printed.
+It changes nothing: keys still in the older layout are migrated when the app
+next decrypts its cache.
 
 ``backup`` writes a full copy, passphrase included, for the cases automatic
 backup cannot cover: seeding a new machine, or capturing state before a

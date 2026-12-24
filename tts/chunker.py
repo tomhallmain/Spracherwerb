@@ -1,7 +1,7 @@
 import re
 
 from tts.text_cleaner_ruleset import TextCleanerRuleset
-from utils.config import config
+from Spracherwerb.config import config
 from lib.translations import _
 from lib.utils import Utils
 

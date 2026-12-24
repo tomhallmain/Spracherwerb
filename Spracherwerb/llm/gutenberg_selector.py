@@ -8,7 +8,7 @@ from pathlib import Path
 from extensions.llm import LLMResponseException
 from Spracherwerb.llm.llm_adapter import LLM, LLMResult
 from extensions.gutenberg import Gutenberg, GutenbergBook
-from utils.config import config
+from Spracherwerb.config import config
 
 
 @dataclass

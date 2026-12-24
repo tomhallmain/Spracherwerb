@@ -7,7 +7,7 @@ from Spracherwerb.learning.activity_results import ModuleServices
 from Spracherwerb.learning.activity_types import ActivityType
 from Spracherwerb.learning.reading_comprehension import EXCERPT_TARGET_WORDS, ReadingComprehension
 from Spracherwerb.learning.session_config import SessionConfig
-from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
+from Spracherwerb.blacklist import Blacklist, BlacklistItem, BlacklistMode
 
 
 @pytest.fixture(autouse=True)

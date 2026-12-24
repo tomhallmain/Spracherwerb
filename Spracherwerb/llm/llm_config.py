@@ -12,7 +12,7 @@ from typing import Optional, Tuple
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, reset_shared_state
 from extensions.llm.settings import BACKEND_OLLAMA
 from lib.cache_paths import resolve_cache_subdir
-from utils.llm_secrets import get_llm_api_key
+from Spracherwerb.llm.llm_secrets import get_llm_api_key
 from lib.logging_setup import get_logger
 from lib.translations import _
 
@@ -42,7 +42,7 @@ def _history_dir() -> Optional[str]:
 def llm_settings_from_config(config_obj=None) -> LLMSettings:
     """Raises LLMUnavailable for invalid values."""
     if config_obj is None:
-        from utils.config import config as config_obj
+        from Spracherwerb.config import config as config_obj
     c = config_obj
     try:
         return LLMSettings(

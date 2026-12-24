@@ -1,9 +1,9 @@
 import datetime
 import os
 
-from utils.app_info_cache import app_info_cache
-from utils.config import config
-from utils.globals import Topic
+from Spracherwerb.persistence.app_info_cache import app_info_cache
+from Spracherwerb.config import config
+from Spracherwerb.globals import Topic
 from lib.translations import _, get_english_language_name
 
 

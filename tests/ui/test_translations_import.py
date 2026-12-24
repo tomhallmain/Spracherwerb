@@ -1,6 +1,6 @@
 import pytest
 
-from utils import translation_import
+from Spracherwerb.vocabulary import translation_import
 
 
 class TestSplitTranslationLine:

@@ -1,14 +1,14 @@
 """Thin orchestration layer between the UI and the session/engine stack.
 
 Owns the single active session for the running app and re-derives its
-``SessionConfig`` from ``utils.config.config`` each time a session is
+``SessionConfig`` from ``Spracherwerb.config.config`` each time a session is
 (re)created, so callers only need "start this activity" / "send this
 message" -- not ``SessionManager``'s session-id bookkeeping.
 """
 
 from typing import Any, Callable, Dict, Optional
 
-from utils.config import config as app_config
+from Spracherwerb.config import config as app_config
 
 from .session_config import SessionConfig
 from .session_manager import SessionManager

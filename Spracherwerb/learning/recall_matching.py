@@ -1,11 +1,11 @@
 """Shared answer-checking and direction logic for word-recall activities.
 
 Used by VocabularyBuilder and VisualVocabulary: both drill the same
-translation-row shape (utils.translation_import), just with different
+translation-row shape (Spracherwerb.vocabulary.translation_import), just with different
 stimuli (text vs. a generated image).
 """
 
-from utils import translation_import
+from Spracherwerb.vocabulary import translation_import
 
 
 def resolve_recall_direction(proficiency_level) -> str:

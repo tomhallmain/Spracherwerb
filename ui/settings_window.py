@@ -18,9 +18,9 @@ from extensions.llm.settings import (
 )
 from lib.multi_display import SmartWindow
 from ui.app_style import AppStyle
-from utils.config import config
-from utils.llm_config import USER_AGENT, llm_settings_from_config
-from utils.llm_secrets import LLM_API_KEY_ID, get_llm_api_key, set_llm_api_key
+from Spracherwerb.config import config
+from Spracherwerb.llm.llm_config import USER_AGENT, llm_settings_from_config
+from Spracherwerb.llm.llm_secrets import LLM_API_KEY_ID, get_llm_api_key, set_llm_api_key
 from lib.logging_setup import get_logger
 from lib.translations import _, mark_for_translation
 

@@ -8,7 +8,7 @@ English/UI-locale text already built for that message. Modules whose target
 language has no phrasebook entry just get the English text back unchanged.
 """
 
-from utils import translation_import
+from Spracherwerb.vocabulary import translation_import
 
 
 def bilingual_phrase(

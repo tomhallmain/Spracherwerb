@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QTextEdit, QLineEdit, QPushB
 from PySide6.QtCore import Qt, Signal, Slot
 
 from Spracherwerb.learning.media_generation import MediaPriority, MediaState
-from utils.config import config
+from Spracherwerb.config import config
 from lib.translations import _
 from lib.utils import Utils
 

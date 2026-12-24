@@ -7,12 +7,12 @@ import os
 
 import pytest
 
-from utils.translation_data_manager import TranslationDataManager
+from Spracherwerb.vocabulary.translation_data_manager import TranslationDataManager
 
 
 def test_config_and_cache_use_per_test_directories(tmp_path):
-    from utils.app_info_cache import app_info_cache
-    from utils.config import config
+    from Spracherwerb.persistence.app_info_cache import app_info_cache
+    from Spracherwerb.config import config
 
     cache_dir = tmp_path / "cache"
     assert os.environ["SPRACHERWERB_CACHE_DIR"] == str(cache_dir)
@@ -56,7 +56,7 @@ def test_no_module_keeps_an_earlier_singleton():
     import Spracherwerb.learning.session_controller  # noqa: F401
     import Spracherwerb.learning.voice  # noqa: F401
 
-    for module_name, class_name in (("utils.config", "Config"), ("utils.app_info_cache", "AppInfoCache")):
+    for module_name, class_name in (("Spracherwerb.config", "Config"), ("Spracherwerb.persistence.app_info_cache", "AppInfoCache")):
         source = importlib.import_module(module_name)
         singleton_class = getattr(source, class_name)
         current = getattr(source, module_name.rpartition(".")[2])
@@ -70,7 +70,7 @@ def test_no_module_keeps_an_earlier_singleton():
 
 
 def test_saved_settings_go_to_the_per_test_config(tmp_path):
-    from utils.config import config
+    from Spracherwerb.config import config
 
     assert config.save_values({"font_size": 31})
     with open(tmp_path / "configs" / "config.json", encoding="utf-8") as handle:
@@ -79,7 +79,7 @@ def test_saved_settings_go_to_the_per_test_config(tmp_path):
 
 def test_llm_state_is_fresh():
     from extensions.llm import usage
-    from utils import llm_config, llm_secrets
+    from Spracherwerb.llm import llm_config, llm_secrets
 
     assert llm_config._client is None
     assert llm_secrets._cached is None
@@ -132,13 +132,13 @@ def test_learning_memory_uses_isolated_cache(tmp_path):
 @pytest.fixture(scope="module")
 def default_blacklist_outside_tests():
     """Module scope, so it is read before the per-test fixtures apply."""
-    from library_data import blacklist
+    from Spracherwerb import blacklist
 
     return blacklist.DEFAULT_BLACKLIST_FILE
 
 
 def test_the_shipped_blacklist_is_out_of_reach_outside_tests_too(default_blacklist_outside_tests, tmp_path):
-    from library_data import blacklist
+    from Spracherwerb import blacklist
     from lib.app_paths import RESOURCE_ROOT
 
     assert not default_blacklist_outside_tests.startswith(RESOURCE_ROOT)
@@ -148,7 +148,7 @@ def test_the_shipped_blacklist_is_out_of_reach_outside_tests_too(default_blackli
 @pytest.mark.parametrize("_run", [1, 2])
 def test_blacklist_changes_do_not_reach_the_next_test(_run):
     """Each run starts clean although the other changes everything."""
-    from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
+    from Spracherwerb.blacklist import Blacklist, BlacklistItem, BlacklistMode
 
     assert Blacklist.items() == []
     assert Blacklist.mode() is BlacklistMode.LOG_ONLY
@@ -162,8 +162,8 @@ def test_blacklist_changes_do_not_reach_the_next_test(_run):
 
 
 def test_blacklist_writes_stay_in_the_test_tree(tmp_path):
-    from library_data import blacklist
-    from utils.app_info_cache import app_info_cache
+    from Spracherwerb import blacklist
+    from Spracherwerb.persistence.app_info_cache import app_info_cache
     from lib.app_paths import resource_path
 
     with open(resource_path("library_data", "data", "blacklist_default.enc"), "rb") as handle:
@@ -209,7 +209,7 @@ def test_the_check_of_real_files_notices_every_kind_of_change(tmp_path):
 
 
 def test_llm_history_uses_isolated_cache(tmp_path):
-    from utils.llm_config import llm_settings_from_config
+    from Spracherwerb.llm.llm_config import llm_settings_from_config
 
     assert llm_settings_from_config().history_dir.startswith(str(tmp_path / "cache"))
 
@@ -230,7 +230,7 @@ def test_logs_go_to_the_test_tree():
     """Loggers open their file at first import, so the bootstrap pins the directory first."""
     import logging
 
-    import utils.config  # noqa: F401 -- creates the "spracherwerb.config" logger at import
+    import Spracherwerb.config  # noqa: F401 -- creates the "spracherwerb.config" logger at import
 
     file_handlers = [
         handler for handler in logging.getLogger("spracherwerb.config").handlers

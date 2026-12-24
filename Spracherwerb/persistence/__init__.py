@@ -1,0 +1,1 @@
+"""State kept across sessions."""

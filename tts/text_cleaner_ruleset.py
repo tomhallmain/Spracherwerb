@@ -2,7 +2,7 @@
 import os
 import re
 
-from utils.config import config
+from Spracherwerb.config import config
 from lib.logging_setup import get_logger
 from lib.translations import I18N, _
 

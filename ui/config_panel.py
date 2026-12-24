@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, Signal
 
 from Spracherwerb.learning.activity_types import ActivityType
 from ui.gutenberg_search_window import GutenbergSearchWindow
-from utils.config import config
+from Spracherwerb.config import config
 from lib.translations import _, mark_for_translation
 from lib.language import Language
 

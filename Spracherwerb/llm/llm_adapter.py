@@ -17,8 +17,8 @@ from extensions.llm import (
     LLMResponseException,
     Message,
 )
-from library_data.blacklist import Blacklist
-from utils.llm_config import get_llm_client
+from Spracherwerb.blacklist import Blacklist
+from Spracherwerb.llm.llm_config import get_llm_client
 from lib.logging_setup import get_logger
 from lib.translations import _
 from lib.utils import Utils

@@ -9,7 +9,7 @@ from extensions.llm import LLMClient, LLMResponseException, LLMSettings, Message
 from extensions.llm.client import FAILURE_THRESHOLD, THINKING_MODEL_MIN_TIMEOUT
 from extensions.llm.types import Delta, Final
 from Spracherwerb.llm.llm_adapter import _CUT_OFF_NOTE, LLM, speakable_text
-from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
+from Spracherwerb.blacklist import Blacklist, BlacklistItem, BlacklistMode
 from llm_fakes import FakeBackend, text_script
 
 

@@ -24,7 +24,7 @@ if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
 # ---------------------------------------------------------------------------
-# Bootstrap temp cache/config before any utils singleton import
+# Bootstrap temp cache/config before any app singleton import
 # ---------------------------------------------------------------------------
 _bootstrap_spec = importlib.util.spec_from_file_location(
     "spracherwerb_tests_bootstrap_env",
@@ -43,11 +43,11 @@ _config_example_src = os.path.join(_project_root, "configs", "config_example.jso
 def repoint_singleton_bindings(monkeypatch, singleton) -> None:
     """Repoint every module-level binding of *singleton*'s class to it.
 
-    A module doing ``from utils.config import config`` at import time holds its
+    A module doing ``from Spracherwerb.config import config`` at import time holds its
     own reference, so patching the source module alone would leave it on an
     instance that is never reset between tests, or that writes outside this
-    test's directory. Sweeping sys.modules covers all of them: the ``utils``
-    package's re-exports, the test modules, and aliases (``import config as
+    test's directory. Sweeping sys.modules covers all of them: the app's
+    modules, the test modules, and aliases (``import config as
     app_config``).
 
     Matching by type also covers a module first imported during an earlier
@@ -114,12 +114,8 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     clear_key_store_cache()
     _bootstrap_mod.install_fake_keyring().clear()
 
-    # importlib rather than ``import utils.config as config_module``:
-    # utils/__init__.py re-exports both singletons, so the package attribute
-    # ``utils.config`` is the Config instance and shadows the submodule of the
-    # same name. import_module goes to sys.modules and returns the module.
-    cache_module = importlib.import_module("utils.app_info_cache")
-    config_module = importlib.import_module("utils.config")
+    cache_module = importlib.import_module("Spracherwerb.persistence.app_info_cache")
+    config_module = importlib.import_module("Spracherwerb.config")
 
     repoint_singleton_bindings(monkeypatch, cache_module.AppInfoCache())
 
@@ -131,7 +127,7 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     repoint_singleton_bindings(monkeypatch, config_instance)
 
     # The shipped default stays readable but cannot be overwritten by a test.
-    from library_data import blacklist
+    from Spracherwerb import blacklist
 
     monkeypatch.setattr(blacklist.Blacklist, "_items", [])
     monkeypatch.setattr(blacklist.Blacklist, "_mode", blacklist.DEFAULT_MODE)
@@ -148,8 +144,8 @@ def fresh_llm_state(isolated_singletons):
     """Reset what the LLM layer keeps process-wide: the client, failure and
     request counts, health cache, request gates and the decrypted API key."""
     from extensions.llm import usage
-    from utils.llm_config import clear_llm_client
-    from utils.llm_secrets import forget_cached_api_key
+    from Spracherwerb.llm.llm_config import clear_llm_client
+    from Spracherwerb.llm.llm_secrets import forget_cached_api_key
 
     def reset():
         clear_llm_client()
@@ -174,7 +170,7 @@ def temp_cache_dir():
 @pytest.fixture(scope="session")
 def mock_llm():
     from Spracherwerb.llm.llm_adapter import LLM
-    from utils.config import config
+    from Spracherwerb.config import config
 
     return LLM.from_config(config)
 

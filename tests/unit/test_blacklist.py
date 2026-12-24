@@ -1,4 +1,4 @@
-"""library_data/blacklist.py: matching, storage, import and export. The words
+"""Spracherwerb/blacklist.py: matching, storage, import and export. The words
 are made up, so no test depends on what the shipped default contains."""
 
 import json
@@ -6,8 +6,8 @@ import re
 
 import pytest
 
-from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
-from utils.app_info_cache import app_info_cache
+from Spracherwerb.blacklist import Blacklist, BlacklistItem, BlacklistMode
+from Spracherwerb.persistence.app_info_cache import app_info_cache
 
 DETAILED = [
     BlacklistItem("zz plain"),
@@ -158,7 +158,7 @@ class TestStorage:
         assert strings() == ["quax"] and Blacklist.uses_default()
 
     def test_an_unreadable_default_loads_as_an_empty_list(self, monkeypatch, tmp_path):
-        monkeypatch.setattr("library_data.blacklist.DEFAULT_BLACKLIST_FILE", str(tmp_path / "missing.enc"))
+        monkeypatch.setattr("Spracherwerb.blacklist.DEFAULT_BLACKLIST_FILE", str(tmp_path / "missing.enc"))
         Blacklist.load()
         assert Blacklist.items() == [] and Blacklist.uses_default()
 

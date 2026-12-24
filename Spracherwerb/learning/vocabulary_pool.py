@@ -5,10 +5,10 @@ from __future__ import annotations
 import random
 from typing import Any, Dict, List, Optional
 
-from utils.config import config
+from Spracherwerb.config import config
 from lib.logging_setup import get_logger
 
-from Spracherwerb.learning.learning_memory import LearningMemory
+from .learning_memory import LearningMemory
 
 logger = get_logger(__name__)
 
@@ -18,7 +18,7 @@ class VocabularyPool:
 
     def __init__(self, data_manager=None):
         if data_manager is None:
-            from utils.translation_data_manager import TranslationDataManager
+            from Spracherwerb.vocabulary.translation_data_manager import TranslationDataManager
 
             data_manager = TranslationDataManager()
         self.data_manager = data_manager

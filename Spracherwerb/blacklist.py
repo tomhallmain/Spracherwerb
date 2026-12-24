@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, fields
 from enum import Enum
 from typing import Iterable, Optional
 
-from utils.app_info_cache import app_info_cache
+from Spracherwerb.persistence.app_info_cache import app_info_cache
 from lib.app_paths import resource_path
 from lib.encryptor import symmetric_decrypt_data_from_file, symmetric_encrypt_data_to_file
 from lib.app_info import AppInfo

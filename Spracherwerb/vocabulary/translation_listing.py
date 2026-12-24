@@ -5,7 +5,7 @@ imports PySide6 at module scope) so this logic can be unit tested without a
 QApplication. ``ui/translations_window.py`` is the only caller.
 """
 
-from utils.translation_import import coerce_str, format_target_for_display
+from Spracherwerb.vocabulary.translation_import import coerce_str, format_target_for_display
 
 
 def compute_search_matches(translations, search_text, target_language=None):

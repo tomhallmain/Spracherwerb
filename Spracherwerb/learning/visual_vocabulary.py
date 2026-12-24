@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from utils import translation_import
+from Spracherwerb.vocabulary import translation_import
 from lib.cache_paths import resolve_cache_subdir
 from lib.language import Language
 from lib.translations import _

@@ -35,7 +35,7 @@ from ui.app_style import AppStyle
 from ui.media_controls_overlay import MediaControlsOverlay, OVERLAY_HEIGHT
 from lib.logging_setup import get_logger
 from lib.translations import _
-from utils.config import config
+from Spracherwerb.config import config
 
 logger = get_logger(__name__)
 

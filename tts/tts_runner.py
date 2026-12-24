@@ -13,7 +13,7 @@ from tts.output_cleanup import cleanup_default_output_directory, is_orphaned_out
 from lib.cache_paths import CachePath
 from tts.providers import BaseTTSProvider, TTSProviderType, get_provider
 from tts.chunker import Chunker
-from utils.config import config
+from Spracherwerb.config import config
 from lib.job_queue import JobQueue
 from lib.logging_setup import get_logger
 from lib.utils import Utils

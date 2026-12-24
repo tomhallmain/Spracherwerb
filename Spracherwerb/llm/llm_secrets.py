@@ -28,7 +28,7 @@ def get_llm_api_key(config_obj=None) -> str:
     """The API key: from the store for the global config, else the config
     object's own value."""
     global _cached
-    from utils.config import config
+    from Spracherwerb.config import config
 
     c = config if config_obj is None else config_obj
     if c is not config:

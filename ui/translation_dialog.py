@@ -4,10 +4,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeyEvent
 import traceback
 
-from utils.config import config
+from Spracherwerb.config import config
 from lib.language import Language
 from lib.translations import _
-from utils import translation_import
+from Spracherwerb.vocabulary import translation_import
 from extensions.wordreference import WordReference, WordReferenceError
 
 class CustomTextEdit(QTextEdit):

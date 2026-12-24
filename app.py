@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt
 
 from lib.multi_display import SmartMainWindow
 from Spracherwerb.learning.session_controller import SessionController
-from library_data.blacklist import Blacklist
+from Spracherwerb.blacklist import Blacklist
 from ui.blacklist_window import BlacklistWindow
 from ui.media_frame import MediaFrame
 from ui.interaction_panel import InteractionPanel
@@ -14,7 +14,7 @@ from ui.settings_window import SettingsWindow
 from ui.translations_window import TranslationsWindow
 from ui.app_style import AppStyle
 from ui.app_actions import AppActions
-from utils.app_info_cache import app_info_cache
+from Spracherwerb.persistence.app_info_cache import app_info_cache
 from lib.translations import _
 
 
