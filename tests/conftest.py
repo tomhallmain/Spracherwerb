@@ -134,7 +134,7 @@ def isolated_singletons(tmp_path, monkeypatch, request):
     from library_data import blacklist
 
     monkeypatch.setattr(blacklist.Blacklist, "_items", [])
-    monkeypatch.setattr(blacklist.Blacklist, "_mode", blacklist.BlacklistMode.REGENERATE)
+    monkeypatch.setattr(blacklist.Blacklist, "_mode", blacklist.DEFAULT_MODE)
     default_blacklist = tmp_path / "blacklist_default.enc"
     if os.path.isfile(_default_blacklist_src):
         shutil.copy(_default_blacklist_src, default_blacklist)

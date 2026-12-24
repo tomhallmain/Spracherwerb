@@ -7,6 +7,7 @@ from Spracherwerb.activity_results import ModuleServices
 from Spracherwerb.activity_types import ActivityType
 from Spracherwerb.reading_comprehension import EXCERPT_TARGET_WORDS, ReadingComprehension
 from Spracherwerb.session_config import SessionConfig
+from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
 
 
 @pytest.fixture(autouse=True)
@@ -186,6 +187,25 @@ class TestReadingComprehensionPassageSourcing:
         module.start(services)
 
         assert module._passage_id == "gutenberg:2"
+
+    @pytest.mark.parametrize("mode, book_used", [
+        (BlacklistMode.REGENERATE, 2),
+        (BlacklistMode.LOG_ONLY, 1),
+    ])
+    def test_an_excerpt_matching_the_blacklist_is_skipped_unless_only_logged(self, mode, book_used):
+        Blacklist.set_items([BlacklistItem("quax")])
+        Blacklist.set_mode(mode)
+        text = gutenberg_text(EXCERPT_TARGET_WORDS + 20)
+        gutenberg = FakeGutenberg(
+            books=[FakeGutenbergBook(1), FakeGutenbergBook(2)],
+            texts_by_id={1: text.replace("wort", "quax", 1), 2: text},
+        )
+        services = make_services(FakeLLM(responses=[QUESTIONS_TEXT]), gutenberg=gutenberg)
+        module = ReadingComprehension()
+
+        module.start(services)
+
+        assert module._passage_id == f"gutenberg:{book_used}"
 
 
 class TestReadingComprehensionStart:

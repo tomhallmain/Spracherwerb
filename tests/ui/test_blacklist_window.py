@@ -94,9 +94,9 @@ def test_remove_all_and_restore_default(window):
 
 
 def test_the_mode_is_saved(window):
-    window.mode_combo.setCurrentIndex(window.mode_combo.findData(BlacklistMode.LOG_ONLY.value))
+    window.mode_combo.setCurrentIndex(window.mode_combo.findData(BlacklistMode.REGENERATE.value))
     Blacklist.load()
-    assert Blacklist.mode() is BlacklistMode.LOG_ONLY
+    assert Blacklist.mode() is BlacklistMode.REGENERATE
 
 
 def test_a_failed_import_is_reported_and_changes_nothing(window, boxes, monkeypatch, tmp_path):
@@ -113,9 +113,10 @@ class TestItemDialog:
         dialog = BlacklistItemDialog()
         dialog.string_edit.setText(" blorp ")
         dialog.exception_edit.setText("blorping")
+        dialog.english_check.setChecked(True)
         dialog.accept()
         assert dialog.result() == QDialog.Accepted
-        assert dialog.item == BlacklistItem("blorp", exception_pattern="blorping")
+        assert dialog.item == BlacklistItem("blorp", exception_pattern="blorping", english_only=True)
 
     @pytest.mark.parametrize("text, use_regex", [("", False), ("(", True), ("quax", False)])
     def test_rejects_empty_invalid_and_existing_text(self, qapp, boxes, text, use_regex):

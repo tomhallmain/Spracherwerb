@@ -151,14 +151,14 @@ def test_blacklist_changes_do_not_reach_the_next_test(_run):
     from library_data.blacklist import Blacklist, BlacklistItem, BlacklistMode
 
     assert Blacklist.items() == []
-    assert Blacklist.mode() is BlacklistMode.REGENERATE
+    assert Blacklist.mode() is BlacklistMode.LOG_ONLY
     assert Blacklist.uses_default()
     assert BlacklistItem("quax") not in Blacklist.read_default()
 
     Blacklist.write_default([BlacklistItem("quax")])
     Blacklist.add(BlacklistItem("zorp"))
     Blacklist.save()
-    Blacklist.set_mode(BlacklistMode.LOG_ONLY)
+    Blacklist.set_mode(BlacklistMode.REGENERATE)
 
 
 def test_blacklist_writes_stay_in_the_test_tree(tmp_path):

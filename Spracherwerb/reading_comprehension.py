@@ -18,6 +18,7 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from library_data.blacklist import Blacklist
 from utils import translation_import
 from utils.globals import Language
 from utils.translations import _
@@ -272,7 +273,7 @@ class ReadingComprehension(BaseLearningModule):
                 logger.warning(_("Gutenberg text fetch failed for book {0}: {1}").format(book.id, e))
                 continue
             excerpt = self._extract_excerpt(text)
-            if excerpt:
+            if excerpt and Blacklist.accepts(excerpt, _("Gutenberg book {0}").format(book.id)):
                 return excerpt, f"gutenberg:{book.id}"
         return None
 

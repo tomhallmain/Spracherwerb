@@ -17,7 +17,7 @@ from extensions.llm import (
     LLMResponseException,
     Message,
 )
-from library_data.blacklist import Blacklist, BlacklistMode
+from library_data.blacklist import Blacklist
 from utils.llm_config import get_llm_client
 from utils.logging_setup import get_logger
 from utils.translations import _
@@ -101,7 +101,7 @@ class LLM:
             text = speakable_text(result.text)
             if not text.strip():
                 raise LLMResponseException(_("The LLM response contains no usable text"))
-            if self._is_acceptable(text, exempt_text):
+            if Blacklist.accepts(text, _("LLM response"), exempt_text):
                 return LLMResult(
                     text,
                     [*conversation, Message.assistant(text)],
@@ -109,15 +109,3 @@ class LLM:
                     result.truncation_reason,
                 )
         raise LLMResponseException(_("Every LLM response matched the blacklist"))
-
-    @staticmethod
-    def _is_acceptable(text: str, exempt_text: str) -> bool:
-        matches = Blacklist.find_matches(text, exempt_text)
-        if not matches:
-            return True
-        items = ", ".join(sorted(set(matches.values())))
-        if Blacklist.mode() is BlacklistMode.LOG_ONLY:
-            logger.info(_("An LLM response matches the blacklist: {0}").format(items))
-            return True
-        logger.info(_("Rejected an LLM response that matches the blacklist: {0}").format(items))
-        return False

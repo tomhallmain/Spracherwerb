@@ -1,4 +1,4 @@
-"""Editor for the blacklist applied to text the LLM generates."""
+"""Editor for the blacklist applied to LLM responses and fetched texts."""
 
 import re
 from dataclasses import replace
@@ -19,7 +19,7 @@ from utils.translations import _, mark_for_translation
 logger = get_logger(__name__)
 
 MODES = [
-    (mark_for_translation("Ask the language model again"), BlacklistMode.REGENERATE),
+    (mark_for_translation("Reject it and get another"), BlacklistMode.REGENERATE),
     (mark_for_translation("Only write a log entry"), BlacklistMode.LOG_ONLY),
 ]
 
@@ -50,6 +50,9 @@ class BlacklistItemDialog(QDialog):
         self.space_check = QCheckBox(_("Let spaces match punctuation or nothing"))
         self.space_check.setChecked(shown.use_space_as_optional_nonword)
         layout.addRow(self.space_check)
+        self.english_check = QCheckBox(_("Check English passages only"))
+        self.english_check.setChecked(shown.english_only)
+        layout.addRow(self.english_check)
         self.exception_edit = QLineEdit(shown.exception_pattern or "")
         self.exception_edit.setToolTip(_("Text that also matches this regular expression is let through."))
         layout.addRow(_("Exception:"), self.exception_edit)
@@ -72,6 +75,7 @@ class BlacklistItemDialog(QDialog):
                 use_word_boundary=self.word_boundary_check.isChecked(),
                 use_space_as_optional_nonword=self.space_check.isChecked(),
                 exception_pattern=self.exception_edit.text().strip() or None,
+                english_only=self.english_check.isChecked(),
             )
         except re.error as e:
             QMessageBox.warning(self, _("Invalid Item"), _("Not a valid regular expression: {0}").format(e))
@@ -121,7 +125,7 @@ class BlacklistWindow(SmartWindow):
 
         layout = QVBoxLayout(self)
         mode_row = QHBoxLayout()
-        mode_row.addWidget(QLabel(_("When a response matches:")))
+        mode_row.addWidget(QLabel(_("When a text matches:")))
         self.mode_combo = QComboBox()
         for label, mode in MODES:
             self.mode_combo.addItem(_(label), mode.value)
@@ -282,7 +286,7 @@ class BlacklistWindow(SmartWindow):
     def remove_all(self):
         if self._confirm(
                 _("Remove All"),
-                _("Remove all items? Generated text is then not filtered. This cannot be undone.")):
+                _("Remove all items? Texts are then not filtered. This cannot be undone.")):
             def change():
                 Blacklist.set_items([])
                 Blacklist.save()

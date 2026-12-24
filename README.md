@@ -52,9 +52,9 @@ where). Run `python scripts/key_material.py` to check that backup's state, or
 
 ## Blacklist
 
-Text from the LLM is checked against a list of words and phrases. A response that matches is asked for again, up to three times, and then dropped, unless what it matches is already in the prompt or the conversation. The "Blacklist" button in the left panel opens the list, where you can edit, import, export and test it, or have matches only written to the log.
+Text from the LLM, and the Gutenberg excerpts used for reading comprehension, are checked against a list of words and phrases. Your translations and dictionary results are not. Matches are only written to the log unless you choose otherwise with the "Blacklist" button in the left panel. An LLM response that matches is then asked for again, up to three times, and dropped if none passes; for an excerpt the next book is tried. What is already in the prompt or the conversation never counts as a match in an LLM response. The same window lets you edit, import, export and test the list.
 
-A default list applies until you change it; from then on the list is your own. Matching looks at how words start, not at their language, so an English entry can match a harmless German word ("dick", for example). To make your list the shipped default, run `python scripts/update_default_blacklist.py`.
+A default list applies until you change it; from then on the list is your own. The default entries are English and check only passages recognised as English, so they do not match harmless words of the language you are learning, such as German "dick". Entries you add or import check every language unless they are marked as English only. To make your list the shipped default, run `python scripts/update_default_blacklist.py`.
 
 ## Features
 

@@ -13,7 +13,7 @@ DETAILED = [
     BlacklistItem("zz plain"),
     BlacklistItem("zz disabled", enabled=False),
     BlacklistItem("zz(a|b)", use_regex=True, use_word_boundary=False,
-                  use_space_as_optional_nonword=False, exception_pattern="zz allowed"),
+                  use_space_as_optional_nonword=False, exception_pattern="zz allowed", english_only=True),
 ]
 
 
@@ -86,6 +86,35 @@ class TestFindMatches:
         assert Blacklist.find_matches("Quax und Zorp", "Was heißt Quax?") == {"Quax und Zorp": "zorp"}
 
 
+class TestEnglishOnly:
+    @pytest.fixture(autouse=True)
+    def items(self):
+        Blacklist.set_items([BlacklistItem("dick", english_only=True)])
+
+    @pytest.mark.parametrize("text", [
+        "Der Baum ist dick.",
+        "dick",
+        "dick - thick",
+        "der dicke Mann = the fat man",
+        'The word "dick" means thick.',
+        "You can use **dick** for people and things.",
+        "The adjectives are:\ndick, dünn",
+    ])
+    def test_other_languages_and_quoted_words_are_not_checked(self, text):
+        assert Blacklist.find_matches(text) == {}
+
+    @pytest.mark.parametrize("text", [
+        "He is a dick to them.",
+        "Das heißt: he is a dick to them",
+    ])
+    def test_english_passages_are_checked(self, text):
+        assert set(Blacklist.find_matches(text).values()) == {"dick"}
+
+    def test_an_item_for_any_language_still_matches_german(self):
+        Blacklist.set_items([BlacklistItem("dick")])
+        assert set(Blacklist.find_matches("Der Baum ist dick.").values()) == {"dick"}
+
+
 class TestList:
     def test_items_are_sorted_and_replace_those_with_the_same_text(self):
         Blacklist.add(BlacklistItem("zorp"), BlacklistItem("quax"))
@@ -138,10 +167,17 @@ class TestStorage:
         assert Blacklist.read_default() == DETAILED
 
     def test_the_mode_loads_again(self, monkeypatch):
-        Blacklist.set_mode(BlacklistMode.LOG_ONLY)
-        monkeypatch.setattr(Blacklist, "_mode", BlacklistMode.REGENERATE)
+        Blacklist.set_mode(BlacklistMode.REGENERATE)
+        monkeypatch.setattr(Blacklist, "_mode", BlacklistMode.LOG_ONLY)
+        Blacklist.load()
+        assert Blacklist.mode() is BlacklistMode.REGENERATE
+
+    def test_matches_are_only_logged_by_default(self):
         Blacklist.load()
         assert Blacklist.mode() is BlacklistMode.LOG_ONLY
+
+    def test_the_shipped_default_checks_only_english(self):
+        assert all(item.english_only for item in Blacklist.read_default())
 
     def test_invalid_stored_entries_are_skipped(self):
         app_info_cache.set("tag_blacklist", [

@@ -158,6 +158,7 @@ def test_invalid_configuration_raises():
 @pytest.fixture
 def quax_blacklisted():
     Blacklist.set_items([BlacklistItem("quax")])
+    Blacklist.set_mode(BlacklistMode.REGENERATE)
 
 
 def test_a_response_matching_the_blacklist_is_asked_for_again(quax_blacklisted):
