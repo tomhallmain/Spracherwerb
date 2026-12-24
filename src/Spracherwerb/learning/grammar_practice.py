@@ -155,6 +155,7 @@ class GrammarPractice(BaseLearningModule):
             )
 
         self._active = False
+        LearningMemory.update_grammar(target_language, self._topic)
         summary = bilingual_phrase(
             target_language, META_PHRASES, 'session_complete',
             _("Session complete: {0} exercise(s) completed.").format(self._exercises_completed),
@@ -168,9 +169,6 @@ class GrammarPractice(BaseLearningModule):
         )
 
     def complete(self, services: ModuleServices) -> Dict[str, Any]:
-        target_language = services.session_config.target_language
-        if self._topic:
-            LearningMemory.update_grammar(target_language, self._topic)
         return {
             "grammar_points": [self._topic] if self._topic else [],
             "exercises_completed": self._exercises_completed,

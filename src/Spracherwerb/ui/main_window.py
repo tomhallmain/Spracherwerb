@@ -7,6 +7,7 @@ from lib.logging_setup import get_logger
 from lib.multi_display import SmartMainWindow
 from lib.translations import _
 from Spracherwerb.blacklist import Blacklist
+from Spracherwerb.learning.learning_memory import LearningMemory
 from Spracherwerb.learning.session_controller import SessionController
 from Spracherwerb.persistence.app_info_cache import app_info_cache
 from Spracherwerb.ui.app_actions import AppActions
@@ -57,8 +58,10 @@ class MainWindow(SmartMainWindow):
             }
         """)
         
-        # Before the first activity starts, which can already ask the LLM.
+        # Before the first activity starts, which can already ask the LLM and
+        # looks up what has been learned.
         Blacklist.load()
+        LearningMemory.load()
 
         # Session/engine wiring for the interaction panel
         self.session_controller = SessionController()

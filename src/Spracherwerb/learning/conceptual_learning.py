@@ -138,6 +138,7 @@ class ConceptualLearning(BaseLearningModule):
 
         if not self._questions:
             self._active = False
+            self._record_covered(services)
             return ActivityStartResult(
                 text_response=f"{intro}\n\n{_('No practice questions could be prepared this time.')}",
                 activity_type=self.activity_type.value,
@@ -185,6 +186,7 @@ class ConceptualLearning(BaseLearningModule):
             )
 
         self._active = False
+        self._record_covered(services)
         answered = self._question_index
         summary = bilingual_phrase(
             target_language, META_PHRASES, 'session_complete',
@@ -200,13 +202,7 @@ class ConceptualLearning(BaseLearningModule):
         )
 
     def complete(self, services: ModuleServices) -> Dict[str, Any]:
-        target_language = services.session_config.target_language
-        # The seed is the memory key when there was one: the LLM names the
-        # concept in the target language, and recording that name would leave
-        # the seed looking uncovered, so it would be picked again every session.
-        covered_key = self._seed_concept or self._concept
-        if covered_key:
-            LearningMemory.update_grammar(target_language, covered_key)
+        covered_key = self._covered_key()
         return {
             "grammar_points": [covered_key] if covered_key else [],
             "questions_answered": self._question_index,
@@ -214,6 +210,17 @@ class ConceptualLearning(BaseLearningModule):
             "reviewed_words": list(self._reviewed_words),
             "errors": list(self._errors),
         }
+
+    def _covered_key(self) -> str:
+        """What the lesson is recorded under. The seed when there was one: the
+        LLM names the concept in the target language, and recording that name
+        would leave the seed looking uncovered, so it would be picked again."""
+        return self._seed_concept or self._concept
+
+    def _record_covered(self, services: ModuleServices) -> None:
+        covered_key = self._covered_key()
+        if covered_key:
+            LearningMemory.update_grammar(services.session_config.target_language, covered_key)
 
     def _request_lesson(
         self,

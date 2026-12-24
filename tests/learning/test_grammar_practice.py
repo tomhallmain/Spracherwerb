@@ -251,7 +251,29 @@ class TestGrammarPracticeExercises:
 
 
 class TestGrammarPracticeResults:
-    def test_complete_reports_shape_and_updates_learning_memory(self):
+    def test_the_topic_counts_as_covered_once_the_exercises_are_finished(self):
+        llm = FakeLLM(responses=[LESSON, "CORRECT\n1", "CORRECT\n2", "CORRECT\n3"])
+        services = make_services(llm)
+        module = GrammarPractice()
+        module.start(services)
+        for i in range(EXERCISES_PER_SESSION - 1):
+            module.handle_response(f"answer {i}", services)
+        assert LearningMemory.grammar_points_covered == {}
+
+        module.handle_response("last answer", services)
+
+        assert LearningMemory.grammar_points_covered == {"de": [module._topic]}
+
+    def test_a_topic_left_unfinished_is_not_covered(self):
+        services = make_services(FakeLLM(responses=[LESSON]))
+        module = GrammarPractice()
+        module.start(services)
+
+        module.complete(services)
+
+        assert LearningMemory.grammar_points_covered == {}
+
+    def test_complete_reports_shape(self):
         llm = FakeLLM(responses=[LESSON, "CORRECT\n1", "INCORRECT\n2", "CORRECT\n3"])
         services = make_services(llm)
         module = GrammarPractice()
@@ -264,4 +286,3 @@ class TestGrammarPracticeResults:
         assert results["grammar_points"] == [module._topic]
         assert results["exercises_completed"] == EXERCISES_PER_SESSION
         assert results["errors"] == ["answer 1"]
-        assert module._topic in LearningMemory.grammar_points_covered["de"]

@@ -368,11 +368,31 @@ class TestConceptualLearningResults:
         assert pool.recorded == [("de", "Hund", "reviewed")]
         assert _CONCEPTS_BY_LEVEL["intermediate"][0] in LearningMemory.grammar_points_covered["de"]
 
+    def test_a_lesson_left_unfinished_is_not_covered(self):
+        module = ConceptualLearning(rng=random.Random(0))
+        services = make_services(FakeLLM(responses=[make_lesson()]))
+        module.start(services)
+        module.handle_response(answer_number(module), services)
+
+        module.complete(services)
+
+        assert LearningMemory.grammar_points_covered == {}
+
+    def test_a_lesson_without_questions_is_covered_once_shown(self):
+        module = ConceptualLearning(rng=random.Random(0))
+        services = make_services(FakeLLM(responses=[make_lesson(questions=[])] * 5))
+
+        module.start(services)
+
+        assert LearningMemory.grammar_points_covered == {"de": [_CONCEPTS_BY_LEVEL["intermediate"][0]]}
+
     def test_seed_is_recorded_as_covered_even_when_the_llm_renames_it(self):
         module = ConceptualLearning(rng=random.Random(0))
         services = make_services(FakeLLM(responses=[make_lesson(), make_lesson()]))
         seed = _CONCEPTS_BY_LEVEL["intermediate"][0]
         module.start(services)
+        for _question in list(module._questions):
+            module.handle_response(answer_number(module), services)
 
         results = module.complete(services)
         second = ConceptualLearning(rng=random.Random(0))
