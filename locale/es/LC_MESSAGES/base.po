@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
 "POT-Creation-Date: 2026-11-09 18:56-0500\n"
-"PO-Revision-Date: 2026-12-30 14:49-0500\n"
+"PO-Revision-Date: 2027-01-02 11:29-0500\n"
 "Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: es Team <<EMAIL>>\n"
 "Language: es\n"
@@ -211,7 +211,7 @@ msgid ""
 "to hear it again)."
 msgstr ""
 "Escucha la pronunciación y luego escribe cualquier cosa para continuar (o "
-"\"reproducir\" para oírla de nuevo)."
+"\"otra vez\" para oírla de nuevo)."
 
 #: src/Spracherwerb/learning/pronunciation_guide.py:190
 msgid "(Could not fetch articulation tips right now.)"
@@ -281,7 +281,7 @@ msgid ""
 "No saved vocabulary to review yet for {0} → {1}. Add some translations "
 "first."
 msgstr ""
-"Aún no hay vocabulario guardado para revisar en {0} → {1}. Añade primero "
+"Aún no hay vocabulario guardado para repasar de {0} → {1}. Añade primero "
 "algunas traducciones."
 
 #: src/Spracherwerb/learning/visual_vocabulary.py:140
@@ -292,7 +292,7 @@ msgstr "No del todo -- la respuesta fue \"{0}\"."
 #: src/Spracherwerb/learning/visual_vocabulary.py:157
 #: src/Spracherwerb/learning/vocabulary_builder.py:142
 msgid "Session complete -- reviewed {0} word(s), {1} correct."
-msgstr "Sesión completa -- revisadas {0} palabra(s), {1} correctas."
+msgstr "Sesión completa -- {0} palabra(s) repasada(s), {1} correcta(s)."
 
 #: src/Spracherwerb/learning/visual_vocabulary.py:211
 msgid "What is this called in {0}?"
@@ -422,7 +422,7 @@ msgstr "Tú"
 #: src/Spracherwerb/ui/interaction_panel.py:275
 #: src/Spracherwerb/ui/interaction_panel.py:278
 msgid "Agent"
-msgstr "Agente"
+msgstr "Tutor"
 
 #: src/Spracherwerb/ui/interaction_panel.py:129
 msgid "Select a learning mode to begin."
@@ -447,11 +447,12 @@ msgstr "Generando..."
 
 #: src/Spracherwerb/ui/media_controls_overlay.py:155
 msgid "No seek index"
-msgstr "Sin índice de búsqueda"
+msgstr "Sin índice de posiciones"
 
 #: src/Spracherwerb/ui/media_controls_overlay.py:298
 msgid "Seeking unavailable -- this file has no seek index"
-msgstr "Búsqueda no disponible -- este archivo no tiene índice de búsqueda"
+msgstr ""
+"Desplazamiento no disponible -- este archivo no tiene índice de posiciones"
 
 #: src/Spracherwerb/ui/media_controls_overlay.py:384
 msgid "Unmute"
@@ -505,11 +506,11 @@ msgstr "Origen: {0}"
 #: src/Spracherwerb/ui/translations_window.py:51
 #: src/Spracherwerb/ui/translations_window.py:204
 msgid "Target: {0}"
-msgstr "Objetivo: {0}"
+msgstr "Destino: {0}"
 
 #: src/Spracherwerb/ui/translation_dialog.py:106
 msgid "Source Text:"
-msgstr "Texto fuente:"
+msgstr "Texto de origen:"
 
 #: src/Spracherwerb/ui/translation_dialog.py:112
 msgid "Translated Text:"
@@ -522,8 +523,7 @@ msgstr "Notas (Opcional):"
 #: src/Spracherwerb/ui/translation_dialog.py:127
 msgid ""
 "Look up the source text on WordReference (English↔other language pairs)."
-msgstr ""
-"Busque el texto fuente en WordReference (Inglés↔otros pares de idiomas)."
+msgstr "Buscar el texto de origen en WordReference (inglés ↔ otros idiomas)."
 
 #: extensions/teikr_client.py:63 src/Spracherwerb/ui/translation_dialog.py:131
 msgid "Cancel"
@@ -536,12 +536,12 @@ msgstr "Guardar"
 
 #: src/Spracherwerb/ui/translation_dialog.py:177
 msgid "Missing Source Text"
-msgstr "Texto fuente faltante"
+msgstr "Falta el texto de origen"
 
 #: src/Spracherwerb/ui/translation_dialog.py:178
 msgid "Please enter the source text. This field cannot be empty."
 msgstr ""
-"Por favor, introduzca el texto origen. Este campo no puede estar vacío."
+"Por favor, introduzca el texto de origen. Este campo no puede estar vacío."
 
 #: src/Spracherwerb/ui/translation_dialog.py:186
 msgid "Missing Translation"
@@ -554,7 +554,7 @@ msgstr ""
 
 #: src/Spracherwerb/ui/translation_dialog.py:201
 msgid "Enter source text to look up."
-msgstr "Introduzca el texto fuente para buscar."
+msgstr "Introduzca el texto de origen para buscar."
 
 #: src/Spracherwerb/ui/translation_dialog.py:211
 msgid ""
@@ -602,10 +602,10 @@ msgid ""
 msgstr ""
 "Importe traducciones desde un archivo CSV, TSV, de texto sin formato o "
 "Markdown al par de idiomas seleccionado actualmente. Las filas CSV/TSV "
-"pueden usar columnas source_text y translated_text, o una sola línea "
-"objetivo - origen por fila. Los archivos de texto sin formato y Markdown "
-"usan una entrada objetivo - origen por línea (los espacios alrededor del "
-"guion son opcionales). Otros campos (notes, date_added) son opcionales."
+"pueden usar columnas source_text y translated_text, o una sola entrada "
+"destino - origen por fila. Los archivos de texto sin formato y Markdown usan"
+" una entrada destino - origen por línea (los espacios alrededor del guion "
+"son opcionales). Otros campos (notes, date_added) son opcionales."
 
 #: src/Spracherwerb/globals.py:34
 #: src/Spracherwerb/ui/translations_window.py:100
@@ -748,11 +748,11 @@ msgstr "El archivo no contenía traducciones utilizables."
 #: src/Spracherwerb/ui/translations_window.py:445
 #: src/Spracherwerb/ui/translations_window.py:565
 msgid "Rows skipped (missing source or translated text): {0}"
-msgstr "Filas omitidas (texto fuente o traducido ausente): {0}"
+msgstr "Filas omitidas (texto de origen o traducido ausente): {0}"
 
 #: src/Spracherwerb/ui/translations_window.py:448
 msgid "Each row needs a source text and a translated text."
-msgstr "Cada fila necesita un texto original y un texto traducido."
+msgstr "Cada fila necesita un texto de origen y un texto traducido."
 
 #: src/Spracherwerb/ui/translations_window.py:453
 msgid "Translations to import into {0}: {1}"
@@ -761,7 +761,8 @@ msgstr "Traducciones para importar a {0}: {1}"
 #: src/Spracherwerb/ui/translations_window.py:457
 msgid "Duplicate targets merged by combining their source definitions: {0}"
 msgstr ""
-"Objetivos duplicados fusionados al combinar sus definiciones de origen: {0}"
+"Textos de destino duplicados fusionados al combinar sus definiciones de "
+"origen: {0}"
 
 #: src/Spracherwerb/ui/translations_window.py:461
 msgid "Rows to be skipped (missing source or translated text): {0}"
@@ -789,12 +790,14 @@ msgstr "Traducciones importadas en {0}: {1}"
 
 #: src/Spracherwerb/ui/translations_window.py:553
 msgid "Duplicate targets merged within the import file: {0}"
-msgstr "Objetivos duplicados fusionados en el archivo de importación: {0}"
+msgstr ""
+"Textos de destino duplicados fusionados en el archivo de importación: {0}"
 
 #: src/Spracherwerb/ui/translations_window.py:557
 msgid "Entries merged into existing translations with the same target: {0}"
 msgstr ""
-"Entradas fusionadas en traducciones existentes con el mismo objetivo: {0}"
+"Entradas fusionadas en traducciones existentes con el mismo texto de "
+"destino: {0}"
 
 #: src/Spracherwerb/ui/translations_window.py:561
 msgid "Duplicates skipped (already in your translations): {0}"
@@ -834,13 +837,13 @@ msgstr ""
 
 #: src/Spracherwerb/persistence/app_info_cache.py:77
 msgid "Migrated application cache from {} to encrypted store"
-msgstr "Caché de la aplicación migrado de {} a almacenamiento cifrado"
+msgstr "Caché de la aplicación migrada de {} al almacenamiento cifrado"
 
 #: src/Spracherwerb/persistence/app_info_cache.py:80
 msgid "Encrypted store of application cache failed; keeping JSON cache file"
 msgstr ""
-"Error al almacenar la caché encriptada de la aplicación; se mantiene el "
-"archivo de caché JSON"
+"Error al almacenar la caché cifrada de la aplicación; se mantiene el archivo"
+" de caché JSON"
 
 #: src/Spracherwerb/persistence/app_info_cache.py:109
 msgid "Error loading cache: {}"
@@ -872,11 +875,11 @@ msgstr "Latín"
 
 #: src/Spracherwerb/globals.py:30
 msgid "Date Added (Newest)"
-msgstr "Fecha añadida (Más reciente)"
+msgstr "Fecha de adición (más recientes primero)"
 
 #: src/Spracherwerb/globals.py:32
 msgid "Date Added (Oldest)"
-msgstr "Fecha añadida (Más antigua)"
+msgstr "Fecha de adición (más antiguas primero)"
 
 #: src/Spracherwerb/globals.py:150
 msgid "weather"
@@ -888,7 +891,7 @@ msgstr "noticias"
 
 #: src/Spracherwerb/globals.py:156
 msgid "joke"
-msgstr "broma"
+msgstr "chiste"
 
 #: src/Spracherwerb/globals.py:158
 msgid "fact"
@@ -956,7 +959,7 @@ msgstr "Adaptador IP"
 
 #: extensions/teikr_client.py:55
 msgid "Renoiser"
-msgstr "Reductor de ruido"
+msgstr "Reintroducción de ruido"
 
 #: extensions/teikr_client.py:57
 msgid "Image to Image"
@@ -1060,7 +1063,7 @@ msgstr "La respuesta del MLL no contiene texto utilizable"
 
 #: extensions/llm/client.py:370
 msgid "LLM generation failed: {0}"
-msgstr "Generación de MLL falló: {0}"
+msgstr "Falló la generación del MLL: {0}"
 
 #: extensions/llm/client.py:217
 msgid "LLM failure count increased to {0} for \"{1}\""
@@ -1175,7 +1178,7 @@ msgstr ""
 #: extensions/llm/backends/anthropic.py:206
 #: extensions/llm/backends/openai_compat.py:281
 msgid "The LLM server sent a stream event that is not JSON: {0}"
-msgstr "El servidor MLL envió un evento de stream que no es JSON: {0}"
+msgstr "El servidor MLL envió un evento de flujo que no es JSON: {0}"
 
 #: extensions/llm/backends/anthropic.py:213
 #: extensions/llm/backends/openai_compat.py:287
@@ -1206,7 +1209,7 @@ msgstr "Ollama ha informado de un error: {0}"
 
 #: extensions/llm/backends/ollama.py:230
 msgid "Ollama sent a stream line that is not JSON: {0}"
-msgstr "Ollama envió una línea de stream que no es JSON: {0}"
+msgstr "Ollama envió una línea de flujo que no es JSON: {0}"
 
 #: extensions/llm/backends/openai_compat.py:101
 msgid "This LLM backend does not accept documents"
@@ -1260,7 +1263,7 @@ msgstr "No accesible: {0}"
 #: src/Spracherwerb/ui/settings_window.py:499
 #: tests/ui/test_settings_window.py:254
 msgid "Test failed: {0}"
-msgstr "Prueba falló: {0}"
+msgstr "Falló la prueba: {0}"
 
 #: src/Spracherwerb/ui/settings_window.py:127
 msgid "Close"
@@ -1282,7 +1285,7 @@ msgstr "Cambios sin guardar"
 #: src/Spracherwerb/ui/blacklist_window.py:303
 #: src/Spracherwerb/ui/blacklist_window.py:314
 msgid "Import Blacklist"
-msgstr "Importación de lista negra"
+msgstr "Importar lista negra"
 
 #: src/Spracherwerb/ui/blacklist_window.py:318
 #: src/Spracherwerb/ui/blacklist_window.py:325
@@ -1328,7 +1331,7 @@ msgstr "Probando {0} ..."
 
 #: src/Spracherwerb/ui/settings_window.py:511
 msgid "(none listed)"
-msgstr "(no hay ninguno)"
+msgstr "(ninguno en la lista)"
 
 #: src/Spracherwerb/ui/settings_window.py:614
 msgid ""
@@ -1368,11 +1371,11 @@ msgstr "La configuración del MLL no es válida: {0}"
 
 #: src/Spracherwerb/llm/llm_secrets.py:76
 msgid "Could not store the LLM API key"
-msgstr "No se pudo guardar la clave API de la MLL"
+msgstr "No se pudo guardar la clave API del MLL"
 
 #: src/Spracherwerb/llm/llm_secrets.py:81
 msgid "Could not store the LLM API key: {0}"
-msgstr "No se pudo almacenar la clave de API de la MLL: {0}"
+msgstr "No se pudo almacenar la clave de API del MLL: {0}"
 
 #: src/Spracherwerb/llm/llm_secrets.py:96
 msgid "The LLM API key was moved from config.json into encrypted storage"
@@ -1413,7 +1416,7 @@ msgstr "No se registrarán más excepciones desde el mismo lugar."
 
 #: src/Spracherwerb/app.py:27
 msgid "Starting with the settings in {0}"
-msgstr "Empieza con la configuración en {0}"
+msgstr "Iniciando con la configuración de {0}"
 
 #: src/Spracherwerb/app.py:41
 msgid "Closed with exit code {0}"
@@ -1439,7 +1442,7 @@ msgstr "El texto coincide con la lista negra ({0}): {1}"
 
 #: src/Spracherwerb/blacklist.py:342
 msgid "Rejected text that matches the blacklist ({0}): {1}"
-msgstr "Texto rechazado que coincida con la lista negra ({0}): {1}"
+msgstr "Se rechazó un texto que coincide con la lista negra ({0}): {1}"
 
 #: src/Spracherwerb/blacklist.py:361
 msgid "The JSON file does not contain a list."
@@ -1465,7 +1468,7 @@ msgstr "La lección de concepto no contenía ningún objeto JSON"
 
 #: src/Spracherwerb/learning/dictionary_hint.py:50
 msgid "Dictionary lookup failed for {0}: {1}"
-msgstr "Búsqueda en el diccionario falló para {0}: {1}"
+msgstr "Falló la búsqueda en el diccionario para {0}: {1}"
 
 #: src/Spracherwerb/learning/learning_engine.py:119
 msgid "Activity started: {0} ({1} to {2}, level: {3})"
@@ -1516,7 +1519,7 @@ msgstr "La importación de tts_runner falló: %s"
 #: src/Spracherwerb/learning/voice.py:123
 #: src/Spracherwerb/learning/voice.py:148
 msgid "Speech generation failed: %s"
-msgstr "Generación de voz falló: %s"
+msgstr "Falló la generación de voz: %s"
 
 #: src/Spracherwerb/llm/llm_adapter.py:106
 msgid "The LLM response was cut short: {0}"
@@ -1591,7 +1594,7 @@ msgstr "La lista negra ya tiene un elemento con este texto."
 
 #: src/Spracherwerb/ui/blacklist_window.py:96
 msgid "Test Blacklist"
-msgstr "Lista negra de prueba"
+msgstr "Probar la lista negra"
 
 #: src/Spracherwerb/ui/blacklist_window.py:99
 msgid "Text to test:"
@@ -1686,7 +1689,7 @@ msgstr "Selecciona primero un elemento."
 
 #: src/Spracherwerb/ui/blacklist_window.py:243
 msgid "Changing the blacklist failed: {0}"
-msgstr "Cambio de la lista negra falló: {0}"
+msgstr "Falló el cambio de la lista negra: {0}"
 
 #: src/Spracherwerb/ui/blacklist_window.py:245
 msgid "The change failed or could not be saved: {0}"
@@ -1799,7 +1802,7 @@ msgstr "Avanzado"
 
 #: src/Spracherwerb/ui/settings_window.py:280
 msgid "Repair an outdated VLC plugin cache at startup"
-msgstr "Reparar la caché obsoleta del plugin VLC al iniciar"
+msgstr "Reparar al iniciar la caché obsoleta de complementos de VLC"
 
 #: src/Spracherwerb/ui/settings_window.py:281
 msgid "Log messages sent to the image generator"
@@ -1832,7 +1835,7 @@ msgstr "Espera más larga a una respuesta (segundos):"
 
 #: src/Spracherwerb/ui/settings_window.py:331
 msgid "Requests per day to another machine (0 for no limit):"
-msgstr "Solicitudes por día a otra máquina (0 para ninguna limitada):"
+msgstr "Solicitudes por día a otra máquina (0 para no limitar):"
 
 #: src/Spracherwerb/ui/settings_window.py:333
 msgid "Requests to the saved server:"
@@ -1860,11 +1863,12 @@ msgstr "Límite de razonamiento (caracteres):"
 
 #: src/Spracherwerb/ui/settings_window.py:342
 msgid "Default"
-msgstr "Predeterminada"
+msgstr "Predeterminado"
 
 #: src/Spracherwerb/ui/settings_window.py:346
 msgid "Keep a file with prompts and responses, including your answers"
-msgstr "Mantén un archivo con prompts y respuestas, incluidas tus respuestas"
+msgstr ""
+"Guardar en un archivo los prompts y las respuestas, incluidas tus respuestas"
 
 #: src/Spracherwerb/ui/settings_window.py:350
 msgid "Context size in tokens (0 for the model's default):"
@@ -1952,7 +1956,7 @@ msgstr "Generación de imagen (Teikr)"
 
 #: src/Spracherwerb/ui/settings_window.py:427
 msgid "Host:"
-msgstr "Host:"
+msgstr "Servidor:"
 
 #: src/Spracherwerb/ui/settings_window.py:428
 msgid "Port:"
@@ -1984,9 +1988,9 @@ msgid ""
 "your answers will be sent to it, and hosted APIs can charge for each "
 "request."
 msgstr ""
-"El servidor del modelo de idioma {0} no está en este equipo. Los prompts de "
-"las lecciones y sus respuestas se enviarán a él, y las API alojadas pueden "
-"cobrar por cada solicitud."
+"El servidor del modelo de lenguaje {0} no está en este equipo. Los prompts "
+"de las lecciones y tus respuestas se enviarán a él, y las API alojadas "
+"pueden cobrar por cada solicitud."
 
 #: src/Spracherwerb/ui/settings_window.py:571
 #: src/Spracherwerb/ui/settings_window.py:579
@@ -2026,7 +2030,7 @@ msgstr "¿Guardar la configuración modificada?"
 
 #: src/Spracherwerb/ui/translation_dialog.py:83
 msgid "Error in tab navigation: {0}"
-msgstr "Error en la navegación por pestañas: {0}"
+msgstr "Error en la navegación con la tecla Tab: {0}"
 
 #: src/Spracherwerb/ui/translations_window.py:427
 msgid "Could not read the import file: {0}"
@@ -2034,7 +2038,8 @@ msgstr "No se pudo leer el archivo de importación: {0}"
 
 #: src/Spracherwerb/ui/translations_window.py:477
 msgid "Could not load the translations to import into: {0}"
-msgstr "No se pudieron cargar las traducciones para importar en: {0}"
+msgstr ""
+"No se pudieron cargar las traducciones existentes para la importación: {0}"
 
 #: src/Spracherwerb/ui/translations_window.py:570
 msgid "The imported translations could not be saved"
@@ -2050,7 +2055,7 @@ msgstr ""
 
 #: src/Spracherwerb/ui/main_window.py:177
 msgid "Error releasing media frame on close: {0}"
-msgstr "Error al liberar el fotograma multimedia al cerrar: {0}"
+msgstr "Error al liberar el marco multimedia al cerrar: {0}"
 
 #: src/Spracherwerb/ui/main_window.py:182
 msgid "Error storing app_info_cache on window close: {0}"
@@ -2074,7 +2079,7 @@ msgstr "ConceptualLearning no se pudo iniciar: {0}"
 
 #: src/Spracherwerb/learning/conceptual_learning.py:275
 msgid "Could not record reviewed word {0!r}: {1}"
-msgstr "No se pudo registrar la palabra revisada {0!r}: {1}"
+msgstr "No se pudo registrar la palabra repasada {0!r}: {1}"
 
 #: src/Spracherwerb/learning/conceptual_learning.py:300
 msgid "Could not load saved translations: {0}"
@@ -2098,7 +2103,7 @@ msgstr "No se pudo iniciar IdiomsAndExpressions: {0}"
 
 #: src/Spracherwerb/learning/image_hint.py:40
 msgid "Teikr reachability check failed: {0}"
-msgstr "Comprobación de accesibilidad de Teikr falló: {0}"
+msgstr "Falló la comprobación de accesibilidad de Teikr: {0}"
 
 #: src/Spracherwerb/learning/image_hint.py:74
 msgid "Image generation failed for {0!r}: {1}"
@@ -2150,7 +2155,7 @@ msgstr "Error al recargar los tutores: {0}"
 
 #: src/Spracherwerb/learning/language_tutor.py:234
 msgid "Mock tutor not found, creating new: {0}"
-msgstr "Mock tutor no encontrado, creando uno nuevo: {0}"
+msgstr "Tutor simulado no encontrado, se creará uno nuevo: {0}"
 
 #: src/Spracherwerb/learning/language_tutor.py:248
 msgid "Tutor not found: {0}"
@@ -2178,7 +2183,7 @@ msgstr "Error al procesar la respuesta del usuario: {0}"
 
 #: src/Spracherwerb/learning/learning_session.py:111
 msgid "Failed to generate media: {0}"
-msgstr "Error al generar el medio: {0}"
+msgstr "Error al generar el contenido multimedia: {0}"
 
 #: src/Spracherwerb/learning/learning_session.py:130
 msgid "Failed to complete activity: {0}"
@@ -2190,7 +2195,8 @@ msgstr "Error al procesar la acción de usuario {0}: {1}"
 
 #: src/Spracherwerb/learning/learning_spot_profile.py:158
 msgid "Failsafe triggered: get_last_spoken_spot exceeded {0} iterations"
-msgstr "Failsafe activado: get_last_spoken_spot superó {0} iteraciones"
+msgstr ""
+"Mecanismo de seguridad activado: get_last_spoken_spot superó {0} iteraciones"
 
 #: src/Spracherwerb/learning/listening_comprehension.py:162
 msgid "ListeningComprehension failed to load its activity prompt: {0}"
@@ -2198,15 +2204,15 @@ msgstr "ListeningComprehension no pudo cargar su mensaje de actividad: {0}"
 
 #: src/Spracherwerb/learning/listening_comprehension.py:191
 msgid "ListeningComprehension TTS failed: {0}"
-msgstr "ListeningComprehension TTS falló: {0}"
+msgstr "Falló el TTS de ListeningComprehension: {0}"
 
 #: src/Spracherwerb/learning/llm_turn.py:33
 msgid "LLM call failed: {0}"
-msgstr "Llamada al MLL falló: {0}"
+msgstr "Falló la llamada al MLL: {0}"
 
 #: src/Spracherwerb/learning/media_generation.py:149
 msgid "Media listener failed for {0!r}: {1}"
-msgstr "Falló el listener de medios para {0!r}: {1}"
+msgstr "Falló la notificación de medios para {0!r}: {1}"
 
 #: src/Spracherwerb/learning/media_generation.py:177
 msgid "Timed out waiting for media job {0}"
@@ -2214,7 +2220,7 @@ msgstr "Se agotó el tiempo de espera del trabajo de medios {0}"
 
 #: src/Spracherwerb/learning/media_generation.py:332
 msgid "Media generation failed for {0!r}: {1}"
-msgstr "Generación de medios falló para {0!r}: {1}"
+msgstr "Falló la generación de medios para {0!r}: {1}"
 
 #: src/Spracherwerb/learning/pronunciation_guide.py:95
 msgid "PronunciationGuide failed to load its activity prompt: {0}"
@@ -2222,7 +2228,7 @@ msgstr "PronunciationGuide no pudo cargar su mensaje de actividad: {0}"
 
 #: src/Spracherwerb/learning/pronunciation_guide.py:197
 msgid "PronunciationGuide TTS failed: {0}"
-msgstr "PronunciationGuide TTS falló: {0}"
+msgstr "Falló el TTS de PronunciationGuide: {0}"
 
 #: src/Spracherwerb/learning/reading_comprehension.py:249
 msgid "Failed to save new word {0!r}: {1}"
@@ -2230,7 +2236,7 @@ msgstr "Error al guardar la nueva palabra {0!r}: {1}"
 
 #: src/Spracherwerb/learning/reading_comprehension.py:267
 msgid "Gutenberg lookup failed: {0}"
-msgstr "Búsqueda de Gutenberg falló: {0}"
+msgstr "Falló la búsqueda en Gutenberg: {0}"
 
 #: src/Spracherwerb/learning/reading_comprehension.py:273
 msgid "Gutenberg text fetch failed for book {0}: {1}"
@@ -2280,7 +2286,7 @@ msgstr "WritingPractice no se pudo iniciar: {0}"
 
 #: src/Spracherwerb/learning/writing_practice.py:151
 msgid "LanguageTool check failed: {0}"
-msgstr "Comprobación de LanguageTool falló: {0}"
+msgstr "Falló la comprobación de LanguageTool: {0}"
 
 #: extensions/common_voice.py:66
 msgid "Error loading Common Voice cache: {0}"
@@ -2434,7 +2440,7 @@ msgstr "Error en el hilo de trabajo: {0}"
 
 #: extensions/teikr_client.py:387
 msgid "Teikr generate_image request failed: {0}"
-msgstr "Teikr generate_image petición falló: {0}"
+msgstr "Falló la solicitud generate_image de Teikr: {0}"
 
 #: extensions/teikr_client.py:408
 msgid "Timed out after {0}s waiting for {1} in {2}"
@@ -2539,7 +2545,7 @@ msgstr "Error al analizar la publicación del foro: {0}"
 #: extensions/unilang.py:416
 msgid "No forum posts found for {0}, cache not updated"
 msgstr ""
-"No se encontraron publicaciones del foro para {0}, caché no actualizado"
+"No se encontraron publicaciones del foro para {0}, caché no actualizada"
 
 #: extensions/unilang.py:423
 msgid "Error getting forum posts for {0}: {1}"
@@ -2719,7 +2725,7 @@ msgstr "No se pudieron añadir los metadatos: %s"
 
 #: src/Spracherwerb/tts/providers/coqui.py:81
 msgid "Coqui TTS generation failed: %s"
-msgstr "Generación de Coqui TTS falló: %s"
+msgstr "Falló la generación de Coqui TTS: %s"
 
 #: src/Spracherwerb/tts/providers/coqui.py:85
 msgid "Coqui TTS wrote file despite error, continuing..."
@@ -2857,7 +2863,7 @@ msgstr ""
 
 #: src/Spracherwerb/ui/media_frame.py:228
 msgid "Failed to render media {0}: {1}"
-msgstr "Error al renderizar el medio {0}: {1}"
+msgstr "Error al mostrar el contenido multimedia {0}: {1}"
 
 #: src/Spracherwerb/ui/media_frame.py:476
 msgid "VLC refused to play {0}"
